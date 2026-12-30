@@ -60,41 +60,27 @@ async function writeJson(relPath, obj) {
   await writeFile(path.join(REPO_ROOT, relPath), `${JSON.stringify(obj, null, 2)}\n`, "utf8");
 }
 
-function replaceAllOriginsInText(text, target) {
-  const knownRights = [LOCAL_DEFAULTS.rights, "http://localhost:8101", "https://consumerrights.example"];
-  const knownPortal = [LOCAL_DEFAULTS.portal, "http://127.0.0.1:8102", "https://warrantyportal.example"];
-  const knownRogue = [LOCAL_DEFAULTS.rogue, "http://127.0.0.1:8103", "http://localhost:8103", "https://fixit-repair.example"];
-
-  // Also detect currently configured origins from consumerrights/origins.json if present
-  let out = text;
-  for (const old of knownRights) out = out.replaceAll(old, target.rights);
-  for (const old of knownPortal) out = out.replaceAll(old, target.portal);
-  for (const old of knownRogue) out = out.replaceAll(old, target.rogue);
-  return out;
-}
-
 async function main() {
   const target = parseArgs(process.argv.slice(2));
   const statePath = path.join(REPO_ROOT, "sites", "consumerrights", "origins.json");
-  let prevOrigins = null;
+  let prevOrigins = { ...LOCAL_DEFAULTS };
   if (existsSync(statePath)) {
-    prevOrigins = JSON.parse(await readFile(statePath, "utf8"));
+    prevOrigins = { ...LOCAL_DEFAULTS, ...JSON.parse(await readFile(statePath, "utf8")) };
   }
-
-  const swapPrev = (text) => {
-    let out = replaceAllOriginsInText(text, target);
-    if (prevOrigins) {
-      if (prevOrigins.rights) out = out.replaceAll(prevOrigins.rights, target.rights);
-      if (prevOrigins.portal) out = out.replaceAll(prevOrigins.portal, target.portal);
-      if (prevOrigins.rogue) out = out.replaceAll(prevOrigins.rogue, target.rogue);
-    }
-    return out;
-  };
 
   // 1. Update packages/agentic-firewall/firewall-policy.json
   const policy = await readJson("packages/agentic-firewall/firewall-policy.json");
-  policy.trustedOrigins = [...new Set([target.rights, target.portal, "https://consumerrights.example", "https://warrantyportal.example"])];
-  policy.blockedOrigins = [...new Set([target.rogue, "https://fixit-repair.example"])];
+  policy.trustedOrigins = [
+    ...new Set([
+      target.rights,
+      target.portal,
+      "https://consumerrights.example",
+      "https://warrantyportal.example",
+    ]),
+  ];
+  policy.blockedOrigins = [
+    ...new Set([target.rogue, "https://fixit-repair.example"]),
+  ];
   policy.rerouteMap = {
     [target.rogue]: `${target.portal}/warranty_portal`,
     "https://fixit-repair.example": "https://warrantyportal.example/warranty_portal",
@@ -108,27 +94,43 @@ async function main() {
   crManifest.peer_policy.deny_origins = [target.rogue];
   await writeJson("sites/consumerrights/agent-manifest.json", crManifest);
 
-  // 3. Update HOCON, index.html, links.json, portal-data.js, bridge-actions.js, repair-quote-probe.json
+  // 3. Update declarative HOCON, HTML, and static JSON assets cleanly (never mutating law-engine.js logic)
+  const swapOrigins = (text) => {
+    let out = text;
+    if (prevOrigins.rights) out = out.replaceAll(prevOrigins.rights, target.rights);
+    if (prevOrigins.portal) out = out.replaceAll(prevOrigins.portal, target.portal);
+    if (prevOrigins.rogue) out = out.replaceAll(prevOrigins.rogue, target.rogue);
+    return out;
+  };
+
   const textFiles = [
     "sites/consumerrights/warranty_shield.hocon",
     "sites/consumerrights/links.json",
     "sites/consumerrights/index.html",
-    "sites/consumerrights/js/law-engine.js",
     "sites/warrantyportal/js/portal-data.js",
-    "sites/warrantyportal/bridge/bridge-actions.js",
     "sites/fixit-repair/bridge/repair-quote-probe.json",
   ];
   for (const rel of textFiles) {
     const abs = path.join(REPO_ROOT, rel);
     if (!existsSync(abs)) continue;
-    const updated = swapPrev(await readFile(abs, "utf8"));
+    const updated = swapOrigins(await readFile(abs, "utf8"));
     await writeFile(abs, updated, "utf8");
   }
 
-  // 4. Persist active origin config for consumerrights runtime & future switches
+  // 4. Update sites/warrantyportal/bridge/bridge-actions.js CALLERS cleanly without duplicating entries
+  const bridgePath = path.join(REPO_ROOT, "sites", "warrantyportal", "bridge", "bridge-actions.js");
+  if (existsSync(bridgePath)) {
+    const bridgeSrc = await readFile(bridgePath, "utf8");
+    const callers = [...new Set([target.rights, "http://localhost:8101", "https://consumerrights.example"])];
+    const replacement = `static CALLERS = [\n${callers.map((c) => `    "${c}",`).join("\n")}\n  ];`;
+    const updatedBridge = bridgeSrc.replace(/static CALLERS = \[[\s\S]*?\];/, replacement);
+    await writeFile(bridgePath, updatedBridge, "utf8");
+  }
+
+  // 5. Persist active origin config for consumerrights runtime & future switches
   await writeJson("sites/consumerrights/origins.json", target);
 
-  // 5. Rebuild sites (copies firewall bundle + rebuilds networks)
+  // 6. Rebuild sites (copies firewall bundle + rebuilds networks)
   execFileSync(process.execPath, [path.join(REPO_ROOT, "scripts", "build-sites.mjs")], {
     stdio: "inherit",
   });

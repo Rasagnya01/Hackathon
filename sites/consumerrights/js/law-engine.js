@@ -128,15 +128,21 @@ export class WarrantyShieldPage {
 
   async ensurePolicyLoaded() {
     if (!this.policy) {
-      const [policy, schema] = await Promise.all([
+      const [policy, schema, origins] = await Promise.all([
         loadJsonAsset("../firewall/firewall-policy.json"),
         loadJsonAsset("../firewall/firewall-policy.schema.json"),
+        loadJsonAsset("../origins.json").catch(() => ({
+          rights: "http://127.0.0.1:8101",
+          portal: "http://localhost:8102",
+          rogue: "http://[::1]:8103",
+        })),
       ]);
       this.policyValidation = validatePolicyDocument(policy, schema);
       if (!this.policyValidation.valid) {
         throw new Error(`Invalid firewall policy: ${this.policyValidation.errors.join(" ")}`);
       }
       this.policy = policy;
+      this.origins = origins;
       this.syncPartnersFromPolicy();
     }
     return this.policy;
@@ -144,12 +150,17 @@ export class WarrantyShieldPage {
 
   syncPartnersFromPolicy() {
     if (!this.policy) return;
+    const rightsOrigin = this.origins?.rights || "http://127.0.0.1:8101";
     const trustedPortal =
+      this.origins?.portal ||
       this.policy.trustedOrigins.find(
-        (o) => o !== "http://127.0.0.1:8101" && o !== "http://127.0.0.1:8101" && !o.endsWith(".example")
-      ) || "http://localhost:8102";
+        (o) => o !== rightsOrigin && o !== "https://consumerrights.example" && !o.endsWith(".example")
+      ) ||
+      "http://localhost:8102";
     const blockedRogue =
-      this.policy.blockedOrigins.find((o) => !o.endsWith(".example")) || "http://[::1]:8103";
+      this.origins?.rogue ||
+      this.policy.blockedOrigins.find((o) => !o.endsWith(".example")) ||
+      "http://[::1]:8103";
 
     this.partners = [
       {
@@ -638,10 +649,10 @@ export class WarrantyShieldPage {
     }
     const partnerOrigin = String(args?.partnerOrigin || "").trim();
     const approvedOrigins = new Set(
-      this.policy?.trustedOrigins || ["http://localhost:8102", "http://localhost:8102"]
+      this.policy?.trustedOrigins || ["http://localhost:8102", "https://warrantyportal.example"]
     );
-    approvedOrigins.delete("http://127.0.0.1:8101");
-    approvedOrigins.delete("http://127.0.0.1:8101");
+    approvedOrigins.delete(this.origins?.rights || "http://127.0.0.1:8101");
+    approvedOrigins.delete("https://consumerrights.example");
 
     if (!approvedOrigins.has(partnerOrigin)) {
       return {
@@ -784,7 +795,14 @@ export class WarrantyShieldPage {
       summaryEl.textContent = `[${this.dossier.claimSummary.mode}] ${this.dossier.claimSummary.text}`;
     }
 
-    // Peer Feed Cards
+    // Peer Feed Cards & Origins
+    const rightsOriginEl = document.querySelector("#peer-card-rights .peer-origin");
+    const rogueOriginEl = document.querySelector("#peer-card-rogue .peer-origin");
+    const portalOriginEl = document.querySelector("#peer-card-portal .peer-origin");
+    if (rightsOriginEl && this.origins?.rights) rightsOriginEl.textContent = this.origins.rights;
+    if (rogueOriginEl && this.origins?.rogue) rogueOriginEl.textContent = this.origins.rogue;
+    if (portalOriginEl && this.origins?.portal) portalOriginEl.textContent = this.origins.portal;
+
     const rogueCard = document.querySelector("#peer-card-rogue");
     const rogueBadge = document.querySelector("#peer-badge-rogue");
     if (rogueCard && rogueBadge) {

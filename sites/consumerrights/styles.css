@@ -752,10 +752,87 @@ details summary {
 #agent-app .ns-modal-close:hover { background: transparent; }
 #agent-app .ns-w-choice:disabled:hover { background: var(--surface-subtle); }
 #agent-app .ns-consent { background: var(--amber-bg); color: var(--fg); border-color: var(--amber-border); }
+#agent-app .ns-consent-req { color: var(--fg-secondary); }
+#agent-app .ns-consent-actions button.ghost { color: var(--amber); border-color: var(--amber-border); }
 #agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
 #agent-app .ns-msg { overflow-wrap: break-word; }
 #agent-app .ns-consent-actions { flex-wrap: wrap; }
 #agent-app .ns-consent-actions button { white-space: nowrap; }
+
+/* Ensure runtime/ui.js hardcoded #fff / #fafafa surfaces respect Editorial Light & Obsidian Dark */
+#agent-app .ns-anode,
+#agent-app .ns-tbox,
+#agent-app .ns-widget,
+#agent-app .ns-modal-card {
+  background: var(--surface);
+  color: var(--fg);
+  border-color: var(--border);
+}
+#agent-app .ns-w-choice,
+#agent-app .ns-row,
+#agent-app .ns-mact,
+#agent-app .ns-modal-card pre,
+#agent-app .ns-row pre {
+  background: var(--surface-subtle);
+  color: var(--fg);
+  border-color: var(--border);
+}
+#agent-app .ns-w-choice:hover:not(:disabled) {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+#agent-app .ns-inputbar input,
+#agent-app .ns-settings-body input[type="text"],
+#agent-app .ns-settings-body input[type="password"],
+#agent-app .ns-settings-body input:not([type]),
+#agent-app .ns-settings-body select,
+#agent-app .ns-w-row input,
+#agent-app .ns-w-row select,
+#agent-app .ns-w-row textarea,
+#agent-app .ns-toolbar input,
+#agent-app .ns-linker-form input {
+  background: var(--surface-subtle);
+  color: var(--fg);
+  border-color: var(--border-strong);
+}
+#agent-app .ns-tbox.active {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+#agent-app .ns-pill {
+  background: var(--surface-subtle);
+  color: var(--fg-secondary);
+  border: 1px solid var(--border);
+}
+:root[data-theme="dark"] #agent-app .ns-llmbadge.pending {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.4);
+}
+:root[data-theme="dark"] #agent-app .ns-llmbadge.real {
+  background: var(--emerald-bg);
+  color: var(--emerald);
+  border-color: var(--emerald-border);
+}
+:root[data-theme="dark"] #agent-app .ns-llmbadge.mock {
+  background: var(--amber-bg);
+  color: var(--amber);
+  border-color: var(--amber-border);
+}
+:root[data-theme="dark"] #agent-app .ns-llmbadge.error {
+  background: var(--crimson-bg);
+  color: var(--crimson);
+  border-color: var(--crimson-border);
+}
+:root[data-theme="dark"] #agent-app .ns-row.k-remote_call {
+  background: rgba(219, 39, 119, 0.12);
+}
+:root[data-theme="dark"] #agent-app .ns-row.k-mcp_call {
+  background: rgba(13, 148, 136, 0.12);
+}
+:root[data-theme="dark"] #agent-app .ns-row.k-error,
+:root[data-theme="dark"] #agent-app .ns-row.status-error {
+  background: var(--crimson-bg);
+}
 
 /* Native <dialog> Confirmation & Consent Sheets */
 body > dialog {
