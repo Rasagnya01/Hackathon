@@ -16,9 +16,31 @@ export class AssistantMount {
     },
   };
 
+  static SCENARIOS = {
+    laptop: {
+      product_category: "laptop_pc",
+      purchase_state: "CA",
+      purchase_date: "2026-06-15",
+      defect_summary: "Battery swelling prevents chassis from closing.",
+    },
+    appliance: {
+      product_category: "home_appliance",
+      purchase_state: "NY",
+      purchase_date: "2026-04-20",
+      defect_summary: "Washer drive motor stalls mid-spin with burning odor.",
+    },
+    mobile: {
+      product_category: "mobile_device",
+      purchase_state: "TX",
+      purchase_date: "2026-08-05",
+      defect_summary: "OLED display flicker and touch digitizer unresponsive.",
+    },
+  };
+
   static async start() {
     const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
+    AssistantMount.bindThemeToggle();
     AssistantMount.bindWorkbench();
     try {
       const { boot } = await import("./runtime/index.js");
@@ -32,6 +54,17 @@ export class AssistantMount {
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
       const needsKey = AssistantMount.needsKey(booted.engine);
+      const pill = document.querySelector("#byok-status-pill");
+      if (pill) {
+        if (needsKey) {
+          pill.textContent = "Zero-Key Ready";
+          pill.className = "badge badge-emerald";
+        } else {
+          const router = String(booted.engine.byokRouter || booted.engine.manifest?.llm_router?.base_url || "");
+          pill.textContent = router.includes("otari.ai") ? "Otari Connected" : "BYOK Active";
+          pill.className = "badge badge-emerald";
+        }
+      }
       status.textContent = needsKey
         ? "Assistant needs your AI provider key for chat. Zero-Key Statutory Workbench above is already live."
         : "Assistant connected to Warranty Shield.";
@@ -46,6 +79,25 @@ export class AssistantMount {
     }
   }
 
+  static bindThemeToggle() {
+    const btn = document.querySelector("#theme-toggle");
+    if (!btn) return;
+    const syncLabel = () => {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      btn.textContent = dark ? "Editorial Light" : "Obsidian Dark";
+    };
+    syncLabel();
+    btn.addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const next = isDark ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try {
+        localStorage.setItem("ws-theme", next);
+      } catch {}
+      syncLabel();
+    });
+  }
+
   static bindWorkbench() {
     if (typeof document === "undefined") return;
     const categoryEl = document.querySelector("#ws-category");
@@ -54,6 +106,24 @@ export class AssistantMount {
     const defectEl = document.querySelector("#ws-defect");
     const addressEl = document.querySelector("#ws-private-address");
     const cardEl = document.querySelector("#ws-private-card");
+
+    const scenarioButtons = document.querySelectorAll(".scenario-card[data-scenario]");
+    for (const cardBtn of scenarioButtons) {
+      cardBtn.addEventListener("click", () => {
+        const key = cardBtn.getAttribute("data-scenario");
+        const scenario = AssistantMount.SCENARIOS[key];
+        if (!scenario) return;
+        for (const b of scenarioButtons) b.classList.remove("is-active");
+        cardBtn.classList.add("is-active");
+        if (categoryEl) categoryEl.value = scenario.product_category;
+        if (stateEl) stateEl.value = scenario.purchase_state;
+        if (dateEl) dateEl.value = scenario.purchase_date;
+        if (defectEl) defectEl.value = scenario.defect_summary;
+        App.page.draft = { ...scenario };
+        App.page.checkStatutoryRights(App.page.draft);
+        App.page.syncDom();
+      });
+    }
 
     const syncInputs = () => {
       if (categoryEl && stateEl && dateEl && defectEl) {

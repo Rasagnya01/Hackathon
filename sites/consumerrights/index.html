@@ -3,121 +3,291 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Warranty Shield — Consumer Rights &amp; AgenticFirewall</title>
+    <title>Warranty Shield × AgenticFirewall — Consumer Rights Portal</title>
+    <link rel="icon" href="data:,">
     <link rel="agent-manifest" href="./agent-manifest.json">
     <link rel="stylesheet" href="./styles.css">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("ws-theme");
+          if (saved === "dark" || saved === "light") {
+            document.documentElement.setAttribute("data-theme", saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <script type="module" src="./js/law-engine.js"></script>
     <script type="module" src="./site.js"></script>
   </head>
   <body>
-    <main>
-      <header>
-        <h1>Warranty Shield × AgenticFirewall</h1>
-        <p>
-          100% static browser-only consumer warranty advisor protected by
-          <strong>AgenticFirewall</strong> (deterministic declarative policy enforcement + Web Crypto SHA-256 evidence logging).
-        </p>
-        <p>
-          <a href="./linter.html">Open Standalone AgenticFirewall Policy Linter</a> ·
-          Certified Partner:
-          <a id="certified-partner-link" href="http://localhost:8102/">WarrantyPortal Certified Repair</a>
-        </p>
-      </header>
-
-      <section class="panel" aria-labelledby="workbench-heading">
-        <h2 id="workbench-heading">1. Zero-Key Statutory Workbench &amp; Private Local Vault</h2>
-        <p>Renders deterministically in &lt;50ms with zero API keys. Private vault fields stay strictly in browser tab memory.</p>
-
-        <div class="grid-2">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">WS</div>
           <div>
-            <h3>Allowlisted Claim Brief (<code>sly_data</code>)</h3>
-            <div class="field">
-              <label for="ws-category">Product Category</label>
-              <select id="ws-category">
-                <option value="laptop_pc" selected>laptop_pc</option>
-                <option value="consumer_electronics">consumer_electronics</option>
-                <option value="home_appliance">home_appliance</option>
-                <option value="mobile_device">mobile_device</option>
-              </select>
+            <h1 class="brand-title">Warranty Shield</h1>
+            <div class="brand-sub">Consumer Rights &amp; Cross-Origin Claim Workbench</div>
+          </div>
+          <span class="badge badge-emerald">Protected by AgenticFirewall</span>
+        </div>
+
+        <div class="topbar-controls">
+          <span id="byok-status-pill" class="badge badge-emerald">Zero-Key Ready</span>
+          <button id="theme-toggle" class="btn secondary sm" type="button">Obsidian Dark</button>
+          <a class="nav-link" href="./linter.html">Policy Linter &rarr;</a>
+        </div>
+      </div>
+
+      <nav class="stepper-bar" aria-label="Claim protection progress">
+        <div class="stepper-inner">
+          <div id="beat-1" class="beat" data-beat-state="done">
+            <span class="beat-num">1</span>
+            <span>Statutory Check</span>
+          </div>
+          <div id="beat-2" class="beat" data-beat-state="active">
+            <span class="beat-num">2</span>
+            <span>Origin Consent</span>
+          </div>
+          <div id="beat-3" class="beat" data-beat-state="pending">
+            <span class="beat-num">3</span>
+            <span>Policy Gate</span>
+          </div>
+          <div id="beat-4" class="beat" data-beat-state="pending">
+            <span class="beat-num">4</span>
+            <span>Certified Reroute</span>
+          </div>
+          <div id="beat-5" class="beat" data-beat-state="pending">
+            <span class="beat-num">5</span>
+            <span>SHA-256 Ledger</span>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="page-shell">
+      <div class="hero-grid">
+        <!-- LEFT COLUMN: Local Receipt Vault + Zero-Key Statutory Verdict -->
+        <section class="panel" aria-labelledby="workbench-heading">
+          <div class="panel-head">
+            <div>
+              <h2 id="workbench-heading" class="panel-title">Local Receipt Vault &amp; Statutory Verdict</h2>
+              <p class="panel-subtitle">Deterministic statutory calculation runs in &lt;5ms with zero API keys.</p>
             </div>
-            <div class="field">
-              <label for="ws-state">Purchase State</label>
-              <input id="ws-state" type="text" value="CA" maxlength="2">
+            <span class="badge">Origin 1 · :8101</span>
+          </div>
+
+          <div class="scenario-strip" role="group" aria-label="Sample receipt scenarios">
+            <button id="scenario-laptop" class="scenario-card is-active" type="button" data-scenario="laptop">
+              <strong>Laptop Battery · CA</strong>
+              <span>Song-Beverly + Magnuson-Moss</span>
+            </button>
+            <button id="scenario-appliance" class="scenario-card" type="button" data-scenario="appliance">
+              <strong>Appliance Motor · NY</strong>
+              <span>NY UCC § 2-314 / GBL § 349</span>
+            </button>
+            <button id="scenario-mobile" class="scenario-card" type="button" data-scenario="mobile">
+              <strong>Mobile Display · TX</strong>
+              <span>Texas DTPA + UCC § 2.314</span>
+            </button>
+          </div>
+
+          <div class="vault-split">
+            <div class="subcard subcard-public">
+              <div class="subcard-head">
+                <h3>Allowlisted <code>sly_data</code> Specs</h3>
+                <span class="badge badge-emerald">Shareable</span>
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="ws-category">Product Category</label>
+                  <select id="ws-category">
+                    <option value="laptop_pc" selected>laptop_pc</option>
+                    <option value="consumer_electronics">consumer_electronics</option>
+                    <option value="home_appliance">home_appliance</option>
+                    <option value="mobile_device">mobile_device</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="ws-state">Purchase State</label>
+                  <input id="ws-state" class="mono-input" type="text" value="CA" maxlength="2">
+                </div>
+                <div class="field">
+                  <label for="ws-date">Purchase Date</label>
+                  <input id="ws-date" class="mono-input" type="date" value="2026-06-15">
+                </div>
+                <div class="field span-2">
+                  <label for="ws-defect">Non-PII Defect Summary</label>
+                  <input id="ws-defect" type="text" value="Battery swelling prevents chassis from closing.">
+                </div>
+              </div>
             </div>
-            <div class="field">
-              <label for="ws-date">Purchase Date</label>
-              <input id="ws-date" type="date" value="2026-06-15">
-            </div>
-            <div class="field">
-              <label for="ws-defect">Non-PII Defect Summary</label>
-              <input id="ws-defect" type="text" value="Battery swelling prevents chassis from closing.">
+
+            <div class="subcard subcard-private">
+              <div class="subcard-head">
+                <h3>Private <code>sly_data</code> Vault</h3>
+                <span class="badge badge-crimson">Never leaves browser tab</span>
+              </div>
+              <div class="field">
+                <label for="ws-private-address">Protected <code>home_address</code></label>
+                <input id="ws-private-address" class="mono-input" type="text" value="742 Evergreen Terrace, San Jose, CA 95112">
+              </div>
+              <div class="field">
+                <label for="ws-private-card">Protected <code>card_last4</code></label>
+                <input id="ws-private-card" class="mono-input" type="text" value="4242" maxlength="4">
+              </div>
+              <p class="panel-subtitle">
+                Stripped deterministically by <code>filterOutboundSlyData()</code> before any peer request.
+              </p>
             </div>
           </div>
 
+          <div id="statutory-verdict-card" class="verdict-card" aria-live="polite">
+            <div class="verdict-head">
+              <strong>Zero-Key Statutory Verdict</strong>
+              <span id="statutory-months-badge" class="badge badge-emerald">12 Months Implied Coverage</span>
+            </div>
+            <div id="statutory-citations" class="citation-chips"></div>
+            <p id="statutory-summary-text" class="verdict-summary"></p>
+            <p id="brief-summary-output" class="brief-summary" hidden></p>
+            <details style="margin-top: 8px;">
+              <summary>Raw Statutory Output JSON</summary>
+              <pre id="statutory-output"></pre>
+            </details>
+          </div>
+
+          <div class="actions-row">
+            <button id="btn-statutory-check" class="btn secondary sm" type="button">Run Statutory Check</button>
+            <button id="btn-summarize-brief" class="btn secondary sm" type="button">Summarize Brief (1 LLM / Zero-Key)</button>
+            <button id="btn-route-rogue" class="btn danger sm" type="button">Route Rogue Peer (:8103)</button>
+            <button id="btn-route-certified" class="btn sm" type="button">Route Certified Portal (:8102)</button>
+            <button id="btn-book-claim" class="btn emerald sm" type="button">Book Certified Claim (&lt;dialog&gt;)</button>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Cross-Origin Claim & Firewall Feed -->
+        <section class="panel" aria-labelledby="feed-heading">
+          <div class="panel-head">
+            <div>
+              <h2 id="feed-heading" class="panel-title">Cross-Origin Claim &amp; Firewall Feed</h2>
+              <p class="panel-subtitle">Deterministic declarative policy enforcement + Exhibit A evidence logging.</p>
+            </div>
+            <span class="badge">Fail-Closed Mode</span>
+          </div>
+
+          <div class="peer-feed">
+            <div id="peer-card-rights" class="peer-card" data-peer-state="verified">
+              <div class="peer-meta">
+                <strong>1. Warranty Shield (Origin 1)</strong>
+                <span class="peer-origin">http://127.0.0.1:8101</span>
+              </div>
+              <span id="peer-badge-rights" class="badge badge-emerald">ALLOWLISTED SOURCE</span>
+            </div>
+
+            <div id="peer-card-rogue" class="peer-card" data-peer-state="pending">
+              <div class="peer-meta">
+                <strong>2. FixIt Fast Repair (Origin 3)</strong>
+                <span class="peer-origin">http://[::1]:8103</span>
+              </div>
+              <span id="peer-badge-rogue" class="badge">STANDBY</span>
+            </div>
+
+            <div id="peer-card-portal" class="peer-card" data-peer-state="pending">
+              <div class="peer-meta">
+                <strong>3. WarrantyPortal Certified (Origin 2)</strong>
+                <span class="peer-origin">http://localhost:8102</span>
+              </div>
+              <span id="peer-badge-portal" class="badge">STANDBY</span>
+            </div>
+          </div>
+
+          <div id="forensic-denial-card" class="forensic-card" hidden>
+            <div class="forensic-head">
+              <strong>Fail-Closed Policy Denial · Exhibit A Captured</strong>
+              <span id="forensic-code-badge" class="badge badge-crimson">FAIL_CLOSED_SLY_DATA_VIOLATION</span>
+            </div>
+            <p id="forensic-reason" class="verdict-summary" style="margin: 0;"></p>
+            <div id="forensic-denied-fields" class="forensic-fields"></div>
+            <div id="forensic-sha-line" class="hash-line"></div>
+            <details style="margin-top: 8px;">
+              <summary>Inspect Raw Exhibit A Payload (Verbatim Hostile Artifact)</summary>
+              <pre id="forensic-exhibit-raw"></pre>
+            </details>
+          </div>
+
+          <div class="dossier-card">
+            <div class="subcard-head" style="margin-bottom: 4px;">
+              <h3>Live Claim Dossier</h3>
+              <a id="certified-partner-link" class="nav-link" href="http://localhost:8102/">Open Portal &rarr;</a>
+            </div>
+            <div id="dossier-kv-grid" class="dossier-kv">
+              <div class="kv-item">
+                <span class="kv-label">Selected Depot</span>
+                <span id="kv-depot" class="kv-value">Pending cross-origin route</span>
+              </div>
+              <div class="kv-item">
+                <span class="kv-label">Next Repair Slot</span>
+                <span id="kv-slot" class="kv-value">—</span>
+              </div>
+              <div class="kv-item">
+                <span class="kv-label">OEM Part Stock</span>
+                <span id="kv-stock" class="kv-value">—</span>
+              </div>
+              <div class="kv-item">
+                <span class="kv-label">Booking Receipt</span>
+                <span id="kv-receipt" class="kv-value">Not booked yet</span>
+              </div>
+            </div>
+            <details style="margin-top: 10px;">
+              <summary>Inspect Active Draft &amp; Dossier JSON</summary>
+              <pre id="claim-draft-preview"></pre>
+              <pre id="claim-dossier-output"></pre>
+            </details>
+          </div>
+        </section>
+      </div>
+
+      <!-- SHA-256 Evidence Ledger -->
+      <section class="panel" aria-labelledby="ledger-heading">
+        <div class="panel-head">
           <div>
-            <h3>Private Local-Only Vault (Never Leaves Origin 1)</h3>
-            <div class="field">
-              <label for="ws-private-address">Protected <code>home_address</code></label>
-              <input id="ws-private-address" type="text" value="742 Evergreen Terrace, San Jose, CA 95112">
-            </div>
-            <div class="field">
-              <label for="ws-private-card">Protected <code>card_last4</code></label>
-              <input id="ws-private-card" type="text" value="4242" maxlength="4">
-            </div>
-            <p>
-              <strong>Policy Guarantee:</strong> <code>AgenticFirewall</code> strips protected keys before any cross-origin fetch and denies peers requesting them.
+            <h2 id="ledger-heading" class="panel-title">SHA-256 Hash-Chained Exhibit A Evidence Ledger</h2>
+            <p class="panel-subtitle">Web Crypto API (<code>prevHash &rarr; hash</code>) audit trail for consent, redactions, policy blocks, reroutes, and bookings.</p>
+          </div>
+          <span id="ledger-chain-status" class="badge badge-emerald">CHAIN VERIFIED · 0 ENTRIES</span>
+        </div>
+
+        <div class="actions-row" style="margin-top: 0;">
+          <button id="btn-verify-chain" class="btn secondary sm" type="button">Verify SHA-256 Hash Chain</button>
+          <button id="btn-simulate-tamper" class="btn danger sm" type="button">Simulate 1-Byte Tamper</button>
+          <button id="btn-reset-tamper" class="btn secondary sm" type="button">Reset Tamper View</button>
+          <button id="btn-export-ledger" class="btn sm" type="button">Export Exhibit A JSON</button>
+        </div>
+
+        <div class="ledger-grid">
+          <div id="ledger-chain-visual" class="chain-list" aria-live="polite"></div>
+          <div>
+            <details open>
+              <summary>Serialized Exhibit A Ledger JSON</summary>
+              <pre id="ledger-json-output" style="max-height: 265px; overflow-y: auto;"></pre>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Open Agentic Web Runtime Assistant -->
+      <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="assistant-heading" class="panel-title">Ask Warranty Shield (Open Agentic Web Runtime)</h2>
+            <p class="panel-subtitle">
+              Your messages and non-PII claim data go only to the BYOK LLM provider you pick in settings. Irreversible actions require explicit confirmation.
             </p>
           </div>
+          <span class="badge">BYOK · Zero Server Runtime</span>
         </div>
-
-        <div class="actions-row">
-          <button id="btn-statutory-check" class="btn" type="button">Run Statutory Check (Zero-Key)</button>
-          <button id="btn-summarize-brief" class="btn secondary" type="button">Summarize Brief (1 LLM Call / Zero-Key Fallback)</button>
-          <button id="btn-route-rogue" class="btn danger" type="button">Test Rogue Peer (:8103) → Block + Self-Healing Reroute</button>
-          <button id="btn-route-certified" class="btn secondary" type="button">Route Directly to WarrantyPortal (:8102)</button>
-          <button id="btn-book-claim" class="btn" type="button">Book Certified Claim (Irreversible &lt;dialog&gt;)</button>
-        </div>
-
-        <h3>Statutory Output &amp; Claim Summary</h3>
-        <pre id="statutory-output"></pre>
-        <p id="brief-summary-output"></p>
-      </section>
-
-      <section class="panel" aria-labelledby="dossier-heading">
-        <h2 id="dossier-heading">2. Live Claim Dossier &amp; Active Non-PII Draft</h2>
-        <div class="grid-2">
-          <div>
-            <h3>Active Draft &amp; Receipt</h3>
-            <pre id="claim-draft-preview"></pre>
-          </div>
-          <div>
-            <h3>Cross-Origin Firewall &amp; Certified Portal Dossier</h3>
-            <pre id="claim-dossier-output"></pre>
-          </div>
-        </div>
-      </section>
-
-      <section class="panel" aria-labelledby="ledger-heading">
-        <h2 id="ledger-heading">3. SHA-256 Hash-Chained Exhibit A Evidence Ledger</h2>
-        <p id="ledger-chain-status">Ledger entries: 0</p>
-        <div class="actions-row">
-          <button id="btn-verify-chain" class="btn secondary" type="button">Verify SHA-256 Hash Chain</button>
-          <button id="btn-simulate-tamper" class="btn danger" type="button">Simulate 1-Byte Tamper</button>
-          <button id="btn-reset-tamper" class="btn secondary" type="button">Reset Tamper View</button>
-          <button id="btn-export-ledger" class="btn" type="button">Export Exhibit A JSON</button>
-        </div>
-        <pre id="ledger-json-output"></pre>
-      </section>
-
-      <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">4. Ask Warranty Shield (Open Agentic Web Runtime)</h2>
-        <p>Check statutory warranty protections, draft a non-PII claim brief, or route to a certified repair portal.</p>
-        <p class="assistant-note">
-          Your messages and this page's non-PII data go to the LLM provider you choose in the settings below.
-          You confirm anything that cannot be undone before it happens.
-        </p>
-        <p id="assistant-status" role="status">
-          Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.
+        <p id="assistant-status" role="status" class="panel-subtitle" style="margin-bottom: 8px;">
+          Connecting the assistant… If this message stays, the assistant could not load. You can still use the workbench above directly.
         </p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>

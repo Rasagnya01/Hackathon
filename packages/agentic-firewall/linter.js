@@ -144,9 +144,26 @@ export async function initLinterPage() {
   const policyEl = document.querySelector("#policy-input");
   const verdictBox = document.querySelector("#verdict-box");
   const verdictBadge = document.querySelector("#verdict-badge");
+  const verdictHash = document.querySelector("#verdict-hash");
   const verdictSummary = document.querySelector("#verdict-summary");
+  const auditRulesEl = document.querySelector("#audit-rules");
   const verdictJson = document.querySelector("#verdict-json");
   const fetchStatusEl = document.querySelector("#fetch-status");
+
+  const themeBtn = document.querySelector("#linter-theme-toggle");
+  if (themeBtn) {
+    const syncThemeLabel = () => {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      themeBtn.textContent = dark ? "Editorial Light" : "Obsidian Dark";
+    };
+    syncThemeLabel();
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("ws-theme", next); } catch {}
+      syncThemeLabel();
+    });
+  }
 
   const defaultPolicyUrl = new URL("./firewall-policy.json", import.meta.url).href;
   const defaultPolicy = await fetch(defaultPolicyUrl).then((r) => r.json());
@@ -202,6 +219,61 @@ export async function initLinterPage() {
       verdictBox.className = `verdict ${pass ? "pass" : "fail"}`;
       verdictBadge.className = `badge ${pass ? "pass" : "fail"}`;
       verdictBadge.textContent = pass ? "PASS (ALLOW)" : `FAIL (${report.verdict.code})`;
+      if (verdictHash) {
+        verdictHash.textContent = report.evidenceEntry?.hash
+          ? `SHA-256: ${report.evidenceEntry.hash.slice(0, 24)}…`
+          : "";
+      }
+      if (auditRulesEl) {
+        const canonicalOrigin = report.verdict.origin;
+        const originAllowed =
+          Boolean(canonicalOrigin) &&
+          !policy.blockedOrigins?.includes(canonicalOrigin) &&
+          policy.trustedOrigins?.includes(canonicalOrigin) &&
+          !["INSECURE_PROTOCOL", "INVALID_ORIGIN", "BLOCKED_ORIGIN", "UNTRUSTED_ORIGIN"].includes(
+            report.verdict.code
+          );
+        const rules = [
+          {
+            name: "Policy Schema (fail-closed)",
+            ok: report.policyValidation.valid,
+            detail: report.policyValidation.valid ? "Valid" : report.policyValidation.errors[0],
+          },
+          {
+            name: "Origin & Transport",
+            ok: originAllowed,
+            detail: canonicalOrigin
+              ? originAllowed
+                ? canonicalOrigin
+                : `Denied: ${canonicalOrigin}`
+              : "Invalid origin",
+          },
+          {
+            name: "sly_data Allowlist",
+            ok: report.verdict.deniedFields.length === 0 && report.verdict.code !== "FAIL_CLOSED_SLY_DATA_VIOLATION",
+            detail:
+              report.verdict.deniedFields.length > 0
+                ? `Denied: ${report.verdict.deniedFields.join(", ")}`
+                : "Allowlisted only",
+          },
+          {
+            name: "Exhibit A Ledger Chain",
+            ok: Boolean(report.chainStatus?.valid),
+            detail: report.chainStatus?.valid ? "SHA-256 Verified" : "Chain Broken",
+          },
+        ];
+        auditRulesEl.replaceChildren();
+        for (const r of rules) {
+          const div = document.createElement("div");
+          div.className = `rule-chip ${r.ok ? "pass" : "fail"}`;
+          const strong = document.createElement("strong");
+          strong.textContent = `${r.ok ? "PASS" : "FAIL"} · ${r.name}`;
+          const span = document.createElement("span");
+          span.textContent = r.detail;
+          div.append(strong, span);
+          auditRulesEl.append(div);
+        }
+      }
       verdictSummary.textContent = report.verdict.reason;
       verdictJson.textContent = JSON.stringify(report, null, 2);
     } catch (error) {

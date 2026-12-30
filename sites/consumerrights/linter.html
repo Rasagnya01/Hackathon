@@ -3,111 +3,207 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>AgenticFirewall Policy Linter</title>
+    <title>AgenticFirewall Policy Linter — Lighthouse Audit</title>
+    <link rel="icon" href="data:,">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("ws-theme");
+          if (saved === "dark" || saved === "light") {
+            document.documentElement.setAttribute("data-theme", saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <style>
       :root {
-        --bg: #0b1220;
-        --panel: #111b2e;
-        --border: #25344f;
-        --fg: #e7eefc;
-        --muted: #93a6c8;
-        --pass: #16a34a;
-        --fail: #dc2626;
+        --bg: #f8f7f4;
+        --surface: #ffffff;
+        --surface-subtle: #f3f2ee;
+        --fg: #0f172a;
+        --fg-secondary: #334155;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --accent: #1e3a8a;
+        --emerald: #047857;
+        --emerald-bg: #ecfdf5;
+        --emerald-border: #a7f3d0;
+        --crimson: #b91c1c;
+        --crimson-bg: #fef2f2;
+        --crimson-border: #fecaca;
+        --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      :root[data-theme="dark"] {
+        --bg: #0b0f17;
+        --surface: #121824;
+        --surface-subtle: #0e141f;
+        --fg: #f1f5f9;
+        --fg-secondary: #cbd5e1;
+        --muted: #94a3b8;
+        --border: #232d3f;
+        --border-strong: #334155;
         --accent: #2563eb;
+        --emerald: #34d399;
+        --emerald-bg: rgba(16, 185, 129, 0.12);
+        --emerald-border: rgba(52, 211, 153, 0.35);
+        --crimson: #f87171;
+        --crimson-bg: rgba(239, 68, 68, 0.12);
+        --crimson-border: rgba(248, 113, 113, 0.35);
       }
       * { box-sizing: border-box; }
       body {
         margin: 0;
-        padding: 24px;
-        font-family: system-ui, -apple-system, sans-serif;
+        font-family: var(--font-sans);
         background: var(--bg);
         color: var(--fg);
+        font-size: 14px;
         line-height: 1.5;
       }
-      main { max-width: 1120px; margin: 0 auto; }
-      h1 { margin: 0 0 8px; font-size: 1.6rem; }
-      .subtitle { color: var(--muted); margin: 0 0 20px; }
-      .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+      .topbar {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+      }
+      .topbar-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 11px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      main { max-width: 1200px; margin: 0 auto; padding: 18px 24px 40px; }
+      .subtitle { color: var(--muted); margin: 4px 0 0; font-size: 13px; }
+      .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
       button {
         background: var(--accent);
-        color: #fff;
-        border: 1px solid #3b82f6;
+        color: #ffffff;
+        border: 1px solid var(--accent);
         border-radius: 8px;
-        padding: 9px 14px;
+        padding: 7px 13px;
+        font-family: var(--font-sans);
+        font-size: 12.5px;
         font-weight: 600;
         cursor: pointer;
       }
       button.secondary {
-        background: var(--panel);
-        border-color: var(--border);
+        background: var(--surface);
+        border-color: var(--border-strong);
         color: var(--fg);
       }
-      .origin-row {
-        display: flex;
-        gap: 10px;
-        align-items: center;
-      }
+      button.secondary:hover { background: var(--surface-subtle); }
+      .origin-row { display: flex; gap: 10px; align-items: center; }
       .origin-row input { flex: 1; }
       .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
         gap: 16px;
       }
       .card {
-        background: var(--panel);
+        background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 14px;
+        border-radius: 12px;
+        padding: 15px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
       }
-      label { display: block; font-weight: 600; margin-bottom: 8px; }
+      label { display: block; font-weight: 700; font-size: 12.5px; margin-bottom: 7px; }
       input, textarea {
         width: 100%;
-        background: #070d18;
+        background: var(--surface-subtle);
         color: var(--fg);
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        padding: 10px;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 12.5px;
-      }
-      textarea { min-height: 280px; resize: vertical; }
-      .status-line { color: var(--muted); font-size: 0.9rem; margin: 8px 0 0; }
-      .verdict {
-        margin-top: 18px;
-        padding: 16px;
-        border-radius: 10px;
-        border: 1px solid var(--border);
-        background: var(--panel);
-      }
-      .verdict.pass { border-color: var(--pass); }
-      .verdict.fail { border-color: var(--fail); }
-      .badge {
-        display: inline-block;
-        padding: 3px 10px;
-        border-radius: 999px;
+        border: 1px solid var(--border-strong);
+        border-radius: 7px;
+        padding: 9px 10px;
+        font-family: var(--font-mono);
         font-size: 12px;
+      }
+      textarea { min-height: 250px; resize: vertical; }
+      .status-line { color: var(--muted); font-size: 12px; margin: 7px 0 0; }
+      .verdict {
+        margin-top: 16px;
+        padding: 18px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+      }
+      .verdict.pass { border-color: var(--emerald-border); }
+      .verdict.fail { border-color: var(--crimson-border); }
+      .verdict-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 11px;
+        border-radius: 999px;
+        font-size: 11.5px;
         font-weight: 700;
         text-transform: uppercase;
+        border: 1px solid transparent;
       }
-      .badge.pass { background: var(--pass); color: #fff; }
-      .badge.fail { background: var(--fail); color: #fff; }
-      pre {
-        background: #070d18;
-        padding: 12px;
-        border-radius: 6px;
-        overflow-x: auto;
+      .badge.pass { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-border); }
+      .badge.fail { background: var(--crimson-bg); color: var(--crimson); border-color: var(--crimson-border); }
+      .audit-rules {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .rule-chip {
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface-subtle);
         font-size: 12px;
+      }
+      .rule-chip.pass { border-color: var(--emerald-border); background: var(--emerald-bg); color: var(--emerald); }
+      .rule-chip.fail { border-color: var(--crimson-border); background: var(--crimson-bg); color: var(--crimson); }
+      .rule-chip strong { display: block; font-size: 11.5px; }
+      pre {
+        background: var(--surface-subtle);
+        color: var(--fg);
+        border: 1px solid var(--border);
+        padding: 12px;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+      }
+      a.back-link {
+        color: var(--fg);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 12.5px;
+        border: 1px solid var(--border-strong);
+        border-radius: 7px;
+        padding: 5px 10px;
       }
     </style>
   </head>
   <body>
-    <main>
-      <h1>AgenticFirewall Policy Linter</h1>
-      <p class="subtitle">
-        Deterministic declarative policy enforcement + Web Crypto SHA-256 Exhibit A evidence verification.
-        Paste an <code>agent-manifest.json</code> and <code>firewall-policy.json</code>, or fetch a live peer URL over CORS.
-      </p>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div>
+          <strong style="font-size: 15px;">AgenticFirewall Policy Linter</strong>
+          <div class="subtitle">
+            Deterministic declarative policy enforcement + Web Crypto SHA-256 Exhibit A verification.
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button id="linter-theme-toggle" class="secondary" type="button">Obsidian Dark</button>
+          <a class="back-link" href="./index.html">&larr; Warranty Shield</a>
+        </div>
+      </div>
+    </header>
 
+    <main>
       <div class="toolbar">
         <button id="run-lint" type="button">Evaluate Policy</button>
         <button id="preset-compliant" class="secondary" type="button">Compliant Peer (warrantyportal)</button>
@@ -136,9 +232,18 @@
       </div>
 
       <section id="verdict-box" class="verdict" aria-live="polite">
-        <span id="verdict-badge" class="badge">PENDING</span>
-        <p id="verdict-summary">Select a preset or paste JSON to evaluate deterministic policy compliance.</p>
-        <pre id="verdict-json"></pre>
+        <div class="verdict-top">
+          <span id="verdict-badge" class="badge">PENDING</span>
+          <span id="verdict-hash" style="font-family: var(--font-mono); font-size: 11.5px; color: var(--muted);"></span>
+        </div>
+        <p id="verdict-summary" style="margin: 10px 0 6px; font-weight: 600;">
+          Select a preset or paste JSON to evaluate deterministic policy compliance.
+        </p>
+        <div id="audit-rules" class="audit-rules"></div>
+        <details open>
+          <summary style="cursor: pointer; font-weight: 600; font-size: 12px;">Structured Audit JSON &amp; Exhibit A Digest</summary>
+          <pre id="verdict-json"></pre>
+        </details>
       </section>
     </main>
 

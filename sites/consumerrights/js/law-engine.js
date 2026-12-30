@@ -473,6 +473,7 @@ export class WarrantyShieldPage {
         responseCheckCode: responseCheck.code,
         exhibitASha256: evidenceEntry?.payloadSha256,
         entryHash: evidenceEntry?.hash,
+        rawExhibitA: rawHostileProbe || peerManifest,
       };
 
       // Self-Healing Reroute via deterministic capability matching
@@ -733,6 +734,7 @@ export class WarrantyShieldPage {
     if (typeof document === "undefined") {
       return;
     }
+
     const out = document.querySelector("#claim-draft-preview");
     if (out) {
       out.textContent = JSON.stringify(
@@ -746,14 +748,127 @@ export class WarrantyShieldPage {
         2
       );
     }
+
     const statutoryEl = document.querySelector("#statutory-output");
     if (statutoryEl) {
       statutoryEl.textContent = JSON.stringify(this.dossier.statutoryCheck, null, 2);
     }
+
+    const check = this.dossier.statutoryCheck;
+    const monthsBadge = document.querySelector("#statutory-months-badge");
+    const citationsEl = document.querySelector("#statutory-citations");
+    const summaryTextEl = document.querySelector("#statutory-summary-text");
+    if (check && check.ok) {
+      if (monthsBadge) {
+        monthsBadge.textContent = `${check.impliedWarrantyMonths} Months Implied Coverage`;
+      }
+      if (citationsEl) {
+        citationsEl.replaceChildren();
+        for (const statute of check.applicableStatutes) {
+          const chip = document.createElement("span");
+          chip.className = "citation-chip";
+          chip.textContent = statute;
+          citationsEl.append(chip);
+        }
+      }
+      if (summaryTextEl) {
+        summaryTextEl.textContent = check.summary;
+      }
+    } else if (check && summaryTextEl) {
+      summaryTextEl.textContent = check.reason || "Enter valid non-PII claim details.";
+    }
+
     const summaryEl = document.querySelector("#brief-summary-output");
     if (summaryEl && this.dossier.claimSummary) {
+      summaryEl.hidden = false;
       summaryEl.textContent = `[${this.dossier.claimSummary.mode}] ${this.dossier.claimSummary.text}`;
     }
+
+    // Peer Feed Cards
+    const rogueCard = document.querySelector("#peer-card-rogue");
+    const rogueBadge = document.querySelector("#peer-badge-rogue");
+    if (rogueCard && rogueBadge) {
+      if (this.dossier.blockedPeer) {
+        rogueCard.setAttribute("data-peer-state", "blocked");
+        rogueBadge.className = "badge badge-crimson";
+        rogueBadge.textContent = "FAIL-CLOSED DENIED";
+      } else {
+        rogueCard.setAttribute("data-peer-state", "pending");
+        rogueBadge.className = "badge";
+        rogueBadge.textContent = "STANDBY";
+      }
+    }
+
+    const portalCard = document.querySelector("#peer-card-portal");
+    const portalBadge = document.querySelector("#peer-badge-portal");
+    if (portalCard && portalBadge) {
+      if (this.lastSubmission) {
+        portalCard.setAttribute("data-peer-state", "verified");
+        portalBadge.className = "badge badge-emerald";
+        portalBadge.textContent = "CONFIRMED BOOKING";
+      } else if (this.dossier.certifiedPortal) {
+        portalCard.setAttribute("data-peer-state", "healed");
+        portalBadge.className = "badge badge-emerald";
+        portalBadge.textContent = this.dossier.blockedPeer ? "SELF-HEALED" : "VERIFIED";
+      } else {
+        portalCard.setAttribute("data-peer-state", "pending");
+        portalBadge.className = "badge";
+        portalBadge.textContent = "STANDBY";
+      }
+    }
+
+    // Forensic Policy Denial Card
+    const forensicCard = document.querySelector("#forensic-denial-card");
+    if (forensicCard) {
+      if (this.dossier.blockedPeer) {
+        const bp = this.dossier.blockedPeer;
+        forensicCard.hidden = false;
+        const codeBadge = document.querySelector("#forensic-code-badge");
+        const reasonEl = document.querySelector("#forensic-reason");
+        const fieldsEl = document.querySelector("#forensic-denied-fields");
+        const shaEl = document.querySelector("#forensic-sha-line");
+        const rawEl = document.querySelector("#forensic-exhibit-raw");
+        if (codeBadge) codeBadge.textContent = bp.verdict.code;
+        if (reasonEl) reasonEl.textContent = bp.verdict.reason;
+        if (fieldsEl) {
+          fieldsEl.replaceChildren();
+          for (const field of bp.verdict.deniedFields || []) {
+            const pill = document.createElement("span");
+            pill.className = "denied-pill";
+            pill.textContent = `DENIED sly_data: ${field}`;
+            fieldsEl.append(pill);
+          }
+        }
+        if (shaEl) {
+          shaEl.textContent = `Exhibit A SHA-256: ${bp.exhibitASha256 || "—"} | Ledger Entry: ${bp.entryHash || "—"}`;
+        }
+        if (rawEl) {
+          rawEl.textContent = JSON.stringify(bp.rawExhibitA || bp.verdict, null, 2);
+        }
+      } else {
+        forensicCard.hidden = true;
+      }
+    }
+
+    // Live Claim Dossier KV Grid
+    const depot = this.dossier.certifiedPortal?.selectedDepot;
+    const kvDepot = document.querySelector("#kv-depot");
+    const kvSlot = document.querySelector("#kv-slot");
+    const kvStock = document.querySelector("#kv-stock");
+    const kvReceipt = document.querySelector("#kv-receipt");
+    if (kvDepot) kvDepot.textContent = depot ? depot.name : "Pending cross-origin route";
+    if (kvSlot) kvSlot.textContent = depot?.availableSlots?.[0] || "—";
+    if (kvStock) {
+      kvStock.textContent = depot?.partStock
+        ? Object.entries(depot.partStock).map(([k, v]) => `${k}: ${v}`).join(" · ")
+        : "—";
+    }
+    if (kvReceipt) {
+      kvReceipt.textContent = this.lastSubmission
+        ? `${this.lastSubmission.claimRef} (${this.lastSubmission.depotName})`
+        : "Not booked yet";
+    }
+
     const dossierEl = document.querySelector("#claim-dossier-output");
     if (dossierEl) {
       dossierEl.textContent = JSON.stringify(
@@ -768,17 +883,74 @@ export class WarrantyShieldPage {
         2
       );
     }
+
+    // 5-Beat Progress Stepper
+    const setBeat = (id, state) => {
+      const el = document.querySelector(`#${id}`);
+      if (el) el.setAttribute("data-beat-state", state);
+    };
+    setBeat("beat-1", check?.ok ? "done" : "active");
+    const hasConsent = this.ledger.entries.some((e) => e.eventType === "consent_decision");
+    setBeat("beat-2", hasConsent ? "done" : "active");
+    setBeat(
+      "beat-3",
+      this.dossier.blockedPeer ? "blocked" : this.dossier.certifiedPortal ? "done" : "pending"
+    );
+    setBeat("beat-4", this.dossier.certifiedPortal ? "done" : "pending");
+    setBeat("beat-5", this.lastSubmission ? "done" : this.ledger.entries.length > 0 ? "active" : "pending");
+
+    // Ledger Status Badge + Visual Hash Chain
+    const entries = this.tamperedSnapshot || this.ledger.entries;
     const ledgerStatusEl = document.querySelector("#ledger-chain-status");
     if (ledgerStatusEl) {
-      if (this.lastChainVerification) {
-        ledgerStatusEl.textContent = this.lastChainVerification.valid
-          ? `SHA-256 Chain VALID (${this.lastChainVerification.count} entries)`
-          : `SHA-256 Chain BROKEN at index ${this.lastChainVerification.brokenAtIndex}: ${this.lastChainVerification.reason}`;
-        ledgerStatusEl.className = this.lastChainVerification.valid ? "status-ok" : "status-fail";
+      if (this.lastChainVerification && !this.lastChainVerification.valid) {
+        ledgerStatusEl.textContent = `TAMPER DETECTED · INDEX ${this.lastChainVerification.brokenAtIndex}`;
+        ledgerStatusEl.className = "badge badge-crimson";
       } else {
-        ledgerStatusEl.textContent = `Ledger entries: ${this.ledger.entries.length}`;
+        ledgerStatusEl.textContent = `CHAIN VERIFIED · ${entries.length} ${entries.length === 1 ? "ENTRY" : "ENTRIES"}`;
+        ledgerStatusEl.className = "badge badge-emerald";
       }
     }
+
+    const visualList = document.querySelector("#ledger-chain-visual");
+    if (visualList) {
+      visualList.replaceChildren();
+      if (entries.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "chain-item";
+        empty.textContent = "No cross-origin events recorded yet. Route a peer or book a claim to generate SHA-256 entries.";
+        visualList.append(empty);
+      } else {
+        const brokenIdx = this.lastChainVerification && !this.lastChainVerification.valid
+          ? this.lastChainVerification.brokenAtIndex
+          : -1;
+        for (const entry of entries) {
+          const item = document.createElement("div");
+          const isTampered = entry.index === brokenIdx;
+          item.className = `chain-item ${entry.decision === "deny" ? "is-deny" : ""} ${isTampered ? "is-tampered" : ""}`.trim();
+          const head = document.createElement("div");
+          head.className = "chain-item-head";
+          const title = document.createElement("strong");
+          title.textContent = `#${entry.index} · ${entry.eventType} (${entry.code})`;
+          const pill = document.createElement("span");
+          pill.className = `badge ${isTampered || entry.decision === "deny" ? "badge-crimson" : "badge-emerald"}`;
+          pill.textContent = isTampered ? "TAMPERED" : entry.decision.toUpperCase();
+          head.append(title, pill);
+
+          const desc = document.createElement("div");
+          desc.style.fontSize = "12px";
+          desc.textContent = entry.reason || entry.origin;
+
+          const hashes = document.createElement("div");
+          hashes.className = "chain-hashes";
+          hashes.textContent = `prev: ${entry.prevHash.slice(0, 12)}… → hash: ${entry.hash.slice(0, 16)}…`;
+
+          item.append(head, desc, hashes);
+          visualList.append(item);
+        }
+      }
+    }
+
     const ledgerJsonEl = document.querySelector("#ledger-json-output");
     if (ledgerJsonEl) {
       ledgerJsonEl.textContent = this.exportExhibitAJson();
