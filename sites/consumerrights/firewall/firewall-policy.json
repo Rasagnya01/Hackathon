@@ -20,19 +20,15 @@
     "serial_number_raw"
   ],
   "trustedOrigins": [
-    "http://127.0.0.1:8101",
-    "http://localhost:8102",
-    "https://consumerrights.example",
-    "https://warrantyportal.example"
+    "https://hackathon-6nb.pages.dev",
+    "https://warrantyportal.pages.dev"
   ],
   "blockedOrigins": [
-    "http://[::1]:8103",
-    "https://fixit-repair.example"
+    "https://fixit-repair.pages.dev"
   ],
   "rerouteMap": {
-    "http://[::1]:8103": "http://localhost:8102/warranty_portal",
-    "https://fixit-repair.example": "https://warrantyportal.example/warranty_portal",
-    "*": "http://localhost:8102/warranty_portal"
+    "https://fixit-repair.pages.dev": "https://warrantyportal.pages.dev/warranty_portal",
+    "*": "https://warrantyportal.pages.dev/warranty_portal"
   },
   "evidence": {
     "hashAlgorithm": "SHA-256",

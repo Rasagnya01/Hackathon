@@ -1,5 +1,5 @@
 {
-  "rights": "http://127.0.0.1:8101",
-  "portal": "http://localhost:8102",
-  "rogue": "http://[::1]:8103"
+  "rights": "https://hackathon-6nb.pages.dev",
+  "portal": "https://warrantyportal.pages.dev",
+  "rogue": "https://fixit-repair.pages.dev"
 }

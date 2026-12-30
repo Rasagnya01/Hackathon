@@ -6,9 +6,9 @@ import { PortalData } from "../js/portal-data.js";
 class PortalBridgeActions {
   static EVERY_SITE = ["*"];
   static CALLERS = [
-    "http://127.0.0.1:8101",
-    "http://127.0.0.1:8101",
-    "http://127.0.0.1:8101",
+    "https://hackathon-6nb.pages.dev",
+    "https://hackathon-6nb.pages.dev",
+    "https://hackathon-6nb.pages.dev",
   ];
 
   static registerActions(actions) {

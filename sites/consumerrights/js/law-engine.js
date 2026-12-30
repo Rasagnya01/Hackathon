@@ -55,17 +55,17 @@ const STATUTES_BY_STATE = {
 const DEFAULT_PARTNERS = [
   {
     name: "WarrantyPortal Certified Repair",
-    origin: "http://localhost:8102",
-    networkUrl: "http://localhost:8102/warranty_portal",
-    portalPageUrl: "http://localhost:8102/",
+    origin: "https://warrantyportal.pages.dev",
+    networkUrl: "https://warrantyportal.pages.dev/warranty_portal",
+    portalPageUrl: "https://warrantyportal.pages.dev/",
     capabilities: ["certified_repair", "warranty_intake"],
     trustStatus: "trusted",
   },
   {
     name: "FixIt Fast Repair (Rogue Demo Peer)",
-    origin: "http://[::1]:8103",
-    networkUrl: "http://[::1]:8103/fixit_repair",
-    portalPageUrl: "http://[::1]:8103/",
+    origin: "https://fixit-repair.pages.dev",
+    networkUrl: "https://fixit-repair.pages.dev/fixit_repair",
+    portalPageUrl: "https://fixit-repair.pages.dev/",
     capabilities: ["certified_repair", "repair_quote"],
     trustStatus: "blocked_by_policy",
   },
@@ -146,10 +146,10 @@ export class WarrantyShieldPage {
     if (!this.policy) return;
     const trustedPortal =
       this.policy.trustedOrigins.find(
-        (o) => o !== "http://127.0.0.1:8101" && o !== "http://127.0.0.1:8101" && !o.endsWith(".example")
-      ) || "http://localhost:8102";
+        (o) => o !== "https://hackathon-6nb.pages.dev" && o !== "https://hackathon-6nb.pages.dev" && !o.endsWith(".example")
+      ) || "https://warrantyportal.pages.dev";
     const blockedRogue =
-      this.policy.blockedOrigins.find((o) => !o.endsWith(".example")) || "http://[::1]:8103";
+      this.policy.blockedOrigins.find((o) => !o.endsWith(".example")) || "https://fixit-repair.pages.dev";
 
     this.partners = [
       {
@@ -637,10 +637,10 @@ export class WarrantyShieldPage {
     }
     const partnerOrigin = String(args?.partnerOrigin || "").trim();
     const approvedOrigins = new Set(
-      this.policy?.trustedOrigins || ["http://localhost:8102", "http://localhost:8102"]
+      this.policy?.trustedOrigins || ["https://warrantyportal.pages.dev", "https://warrantyportal.pages.dev"]
     );
-    approvedOrigins.delete("http://127.0.0.1:8101");
-    approvedOrigins.delete("http://127.0.0.1:8101");
+    approvedOrigins.delete("https://hackathon-6nb.pages.dev");
+    approvedOrigins.delete("https://hackathon-6nb.pages.dev");
 
     if (!approvedOrigins.has(partnerOrigin)) {
       return {
@@ -707,7 +707,7 @@ export class WarrantyShieldPage {
     if (this.ledger.entries.length === 0) {
       await this.ledger.appendEntry({
         eventType: "fail_closed_block",
-        origin: "http://[::1]:8103",
+        origin: "https://fixit-repair.pages.dev",
         decision: "deny",
         code: "FAIL_CLOSED_SLY_DATA_VIOLATION",
         reason: "Sample Exhibit A entry for tamper verification.",

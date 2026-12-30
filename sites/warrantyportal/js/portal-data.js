@@ -4,7 +4,7 @@
 
 export const PortalData = {
   brand: "WarrantyPortal Certified Repair",
-  portalUrl: "http://localhost:8102/",
+  portalUrl: "https://warrantyportal.pages.dev/",
   coverageTiers: [
     {
       tier: "Statutory Implied Warranty",

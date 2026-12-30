@@ -26,12 +26,12 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "http://localhost:8102"
+    "https://warrantyportal.pages.dev"
   ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [
-      "http://[::1]:8103"
+      "https://fixit-repair.pages.dev"
     ],
     "note": "Calls only consented certified peers in allowed_peers after deterministic AgenticFirewall policy checks."
   },

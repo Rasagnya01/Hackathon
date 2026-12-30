@@ -45,3 +45,19 @@ npm run conformance:check
 ## Browser BYOK Note
 
 On `consumerrights` (`http://127.0.0.1:8101/`), visitors enter their own Mozilla Otari or OpenRouter key in **⚙ AI model settings** (zero server-side keys). When testing locally, use a low-limit key and delete the saved setup when finished.
+
+## Production Origin Configuration
+
+Deploy the three static site roots independently, then configure their assigned HTTPS origins before publishing:
+
+```bash
+npm run configure:origins -- --rights "$CONSUMERRIGHTS_ORIGIN" --portal "$WARRANTYPORTAL_ORIGIN" --rogue "$FIXIT_REPAIR_ORIGIN"
+```
+
+Set those variables to the actual, distinct HTTPS origins assigned by the hosting provider before running the command. The configurator requires the local official reference checkout in `.ref/agentic-web` because it rebuilds the generated agent-network artifacts. It updates cross-origin references and the schema URL, and keeps ConsumerRights and WarrantyPortal trusted, FixIt Repair blocked, default traffic denied, and denied traffic rerouted to WarrantyPortal. Do not use example or placeholder domains as production URLs.
+
+To restore the local development origins and corresponding policy, run:
+
+```bash
+npm run configure:origins -- --local
+```

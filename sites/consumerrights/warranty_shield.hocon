@@ -22,7 +22,7 @@
     },
 
     "link_labels": {
-        "http://localhost:8102/warranty_portal": "WarrantyPortal Certified Repair"
+        "https://warrantyportal.pages.dev/warranty_portal": "WarrantyPortal Certified Repair"
     },
 
     "commondefs": {
@@ -95,7 +95,7 @@ You are the assistant on the {site_name} website. You help visitors check statut
 {grounding_rules}
 How to work:
 - For statutory checks, call website_check_statutory_rights directly (deterministic, zero extra LLM calls).
-- For certified warranty repair lookup or claim routing, ask http://localhost:8102/warranty_portal with non-PII product_category, purchase_state, purchase_date, and defect_summary.
+- For certified warranty repair lookup or claim routing, ask https://warrantyportal.pages.dev/warranty_portal with non-PII product_category, purchase_state, purchase_date, and defect_summary.
 - Keep your summary concise and grounded in tool output.
 {partner_rules}
 {cruse_rules}
@@ -105,7 +105,7 @@ How to work:
                 "website_check_statutory_rights",
                 "website_prepare_claim_brief",
                 "website_submit_protected_claim",
-                "http://localhost:8102/warranty_portal"
+                "https://warrantyportal.pages.dev/warranty_portal"
             ]
         }
     ]

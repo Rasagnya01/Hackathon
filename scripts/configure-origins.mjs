@@ -1,31 +1,66 @@
+import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 
-const LOCAL_DEFAULTS = {
+export const LOCAL_DEFAULTS = {
   rights: "http://127.0.0.1:8101",
   portal: "http://localhost:8102",
   rogue: "http://[::1]:8103",
 };
+
+const KNOWN_ORIGIN_ALIASES = {
+  rights: [LOCAL_DEFAULTS.rights, "http://localhost:8101", "https://consumerrights.example"],
+  portal: [LOCAL_DEFAULTS.portal, "http://127.0.0.1:8102", "https://warrantyportal.example"],
+  rogue: [
+    LOCAL_DEFAULTS.rogue,
+    "http://127.0.0.1:8103",
+    "http://localhost:8103",
+    "https://fixit-repair.example",
+  ],
+};
+
+const TEXT_FILES = [
+  "sites/consumerrights/warranty_shield.hocon",
+  "sites/consumerrights/links.json",
+  "sites/consumerrights/index.html",
+  "sites/consumerrights/site.js",
+  "sites/consumerrights/js/law-engine.js",
+  "sites/warrantyportal/index.html",
+  "sites/warrantyportal/js/portal-data.js",
+  "sites/warrantyportal/bridge/bridge-actions.js",
+  "sites/fixit-repair/bridge/repair-quote-probe.json",
+  "packages/agentic-firewall/linter.html",
+  "packages/agentic-firewall/linter.js",
+];
 
 function parseArgs(argv) {
   const opts = { local: false, rights: null, portal: null, rogue: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--local") {
+      if (opts.local || opts.rights || opts.portal || opts.rogue) {
+        throw new Error("--local cannot be combined with origin arguments.");
+      }
       opts.local = true;
     } else if (arg === "--rights" || arg === "--portal" || arg === "--rogue") {
-      const val = argv[i + 1];
-      if (!val) throw new Error(`${arg} requires a URL value.`);
-      opts[arg.slice(2)] = normalizeOrigin(val, arg);
+      if (opts.local) {
+        throw new Error("--local cannot be combined with origin arguments.");
+      }
+      const key = arg.slice(2);
+      const value = argv[i + 1];
+      if (!value) throw new Error(`${arg} requires a URL value.`);
+      if (opts[key]) throw new Error(`${arg} may only be provided once.`);
+      opts[key] = normalizeOrigin(value, arg);
       i += 1;
     } else {
       throw new Error(`Unknown option: ${arg}`);
     }
   }
+
   if (opts.local) {
     return { ...LOCAL_DEFAULTS };
   }
@@ -36,6 +71,9 @@ function parseArgs(argv) {
         "  npm run configure:origins -- --local"
     );
   }
+  if (new Set([opts.rights, opts.portal, opts.rogue]).size !== 3) {
+    throw new Error("Production origins must be distinct.");
+  }
   return { rights: opts.rights, portal: opts.portal, rogue: opts.rogue };
 }
 
@@ -44,94 +82,118 @@ function normalizeOrigin(input, flagName) {
   try {
     parsed = new URL(input);
   } catch {
-    throw new Error(`${flagName} must be a valid URL, got "${input}".`);
+    throw new Error(`${flagName} must be a valid HTTPS origin, got "${input}".`);
   }
-  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-    throw new Error(`${flagName} must use http(s), got "${input}".`);
+  if (
+    parsed.protocol !== "https:" ||
+    !parsed.hostname ||
+    parsed.username ||
+    parsed.password ||
+    parsed.pathname !== "/" ||
+    parsed.search ||
+    parsed.hash
+  ) {
+    throw new Error(`${flagName} must be an HTTPS origin without credentials, path, query, or fragment.`);
   }
   return parsed.origin;
 }
 
-async function readJson(relPath) {
-  return JSON.parse(await readFile(path.join(REPO_ROOT, relPath), "utf8"));
+async function readJson(repoRoot, relPath) {
+  const raw = await readFile(path.join(repoRoot, relPath), "utf8");
+  return JSON.parse(raw);
 }
 
-async function writeJson(relPath, obj) {
-  await writeFile(path.join(REPO_ROOT, relPath), `${JSON.stringify(obj, null, 2)}\n`, "utf8");
+async function writeJson(repoRoot, relPath, value) {
+  await writeFile(path.join(repoRoot, relPath), `${JSON.stringify(value, null, 2)}\n`, "utf8");
 }
 
-function replaceAllOriginsInText(text, target) {
-  const knownRights = [LOCAL_DEFAULTS.rights, "http://localhost:8101", "https://consumerrights.example"];
-  const knownPortal = [LOCAL_DEFAULTS.portal, "http://127.0.0.1:8102", "https://warrantyportal.example"];
-  const knownRogue = [LOCAL_DEFAULTS.rogue, "http://127.0.0.1:8103", "http://localhost:8103", "https://fixit-repair.example"];
-
-  // Also detect currently configured origins from consumerrights/origins.json if present
-  let out = text;
-  for (const old of knownRights) out = out.replaceAll(old, target.rights);
-  for (const old of knownPortal) out = out.replaceAll(old, target.portal);
-  for (const old of knownRogue) out = out.replaceAll(old, target.rogue);
-  return out;
+function referenceBuilderPath(repoRoot) {
+  return path.join(
+    repoRoot,
+    ".ref",
+    "agentic-web",
+    "skills",
+    "agentify-website",
+    "scripts",
+    "build_network.mjs"
+  );
 }
 
-async function main() {
-  const target = parseArgs(process.argv.slice(2));
-  const statePath = path.join(REPO_ROOT, "sites", "consumerrights", "origins.json");
-  let prevOrigins = null;
-  if (existsSync(statePath)) {
-    prevOrigins = JSON.parse(await readFile(statePath, "utf8"));
+function previousOriginAliases(previousOrigins) {
+  const aliases = { ...KNOWN_ORIGIN_ALIASES };
+  if (previousOrigins) {
+    for (const key of Object.keys(aliases)) {
+      if (previousOrigins[key]) aliases[key].push(previousOrigins[key]);
+    }
+  }
+  return aliases;
+}
+
+function replaceOriginReferences(text, target, aliases) {
+  let output = text;
+  for (const key of Object.keys(aliases)) {
+    for (const oldOrigin of new Set(aliases[key])) {
+      output = output.replaceAll(oldOrigin, target[key]);
+    }
+  }
+  return output;
+}
+
+async function main(argv = process.argv.slice(2), repoRoot = REPO_ROOT) {
+  const target = parseArgs(argv);
+  const builderPath = referenceBuilderPath(repoRoot);
+  if (!existsSync(builderPath)) {
+    throw new Error(
+      `Missing ${builderPath}. Origin configuration requires the reference network builder; no files were changed.`
+    );
   }
 
-  const swapPrev = (text) => {
-    let out = replaceAllOriginsInText(text, target);
-    if (prevOrigins) {
-      if (prevOrigins.rights) out = out.replaceAll(prevOrigins.rights, target.rights);
-      if (prevOrigins.portal) out = out.replaceAll(prevOrigins.portal, target.portal);
-      if (prevOrigins.rogue) out = out.replaceAll(prevOrigins.rogue, target.rogue);
-    }
-    return out;
-  };
+  const previousOrigins = await readJson(repoRoot, "sites/consumerrights/origins.json");
+  const aliases = previousOriginAliases(previousOrigins);
 
-  // 1. Update packages/agentic-firewall/firewall-policy.json
-  const policy = await readJson("packages/agentic-firewall/firewall-policy.json");
-  policy.trustedOrigins = [...new Set([target.rights, target.portal, "https://consumerrights.example", "https://warrantyportal.example"])];
-  policy.blockedOrigins = [...new Set([target.rogue, "https://fixit-repair.example"])];
+  const policy = await readJson(repoRoot, "packages/agentic-firewall/firewall-policy.json");
+  policy.mode = "fail-closed";
+  policy.defaultAction = "deny";
+  policy.trustedOrigins = [target.rights, target.portal];
+  policy.blockedOrigins = [target.rogue];
   policy.rerouteMap = {
     [target.rogue]: `${target.portal}/warranty_portal`,
-    "https://fixit-repair.example": "https://warrantyportal.example/warranty_portal",
     "*": `${target.portal}/warranty_portal`,
   };
-  await writeJson("packages/agentic-firewall/firewall-policy.json", policy);
 
-  // 2. Update sites/consumerrights/agent-manifest.json
-  const crManifest = await readJson("sites/consumerrights/agent-manifest.json");
-  crManifest.allowed_peers = [target.portal];
-  crManifest.peer_policy.deny_origins = [target.rogue];
-  await writeJson("sites/consumerrights/agent-manifest.json", crManifest);
+  const consumerManifest = await readJson(repoRoot, "sites/consumerrights/agent-manifest.json");
+  consumerManifest.allowed_peers = [target.portal];
+  consumerManifest.peer_policy.deny_origins = [target.rogue];
 
-  // 3. Update HOCON, index.html, links.json, portal-data.js, bridge-actions.js, repair-quote-probe.json
-  const textFiles = [
-    "sites/consumerrights/warranty_shield.hocon",
-    "sites/consumerrights/links.json",
-    "sites/consumerrights/index.html",
-    "sites/consumerrights/js/law-engine.js",
-    "sites/warrantyportal/js/portal-data.js",
-    "sites/warrantyportal/bridge/bridge-actions.js",
-    "sites/fixit-repair/bridge/repair-quote-probe.json",
-  ];
-  for (const rel of textFiles) {
-    const abs = path.join(REPO_ROOT, rel);
-    if (!existsSync(abs)) continue;
-    const updated = swapPrev(await readFile(abs, "utf8"));
-    await writeFile(abs, updated, "utf8");
+  const policySchema = await readJson(
+    repoRoot,
+    "packages/agentic-firewall/firewall-policy.schema.json"
+  );
+  policySchema.$id = `${target.rights}/firewall/firewall-policy.schema.json`;
+
+  const textUpdates = await Promise.all(
+    TEXT_FILES.map(async (relativePath) => {
+      const text = await readFile(path.join(repoRoot, relativePath), "utf8");
+      return [
+        relativePath,
+        replaceOriginReferences(text, target, aliases),
+      ];
+    })
+  );
+
+  await writeJson(repoRoot, "packages/agentic-firewall/firewall-policy.json", policy);
+  await writeJson(repoRoot, "packages/agentic-firewall/firewall-policy.schema.json", policySchema);
+  await writeJson(repoRoot, "sites/consumerrights/agent-manifest.json", consumerManifest);
+  await writeJson(repoRoot, "sites/consumerrights/origins.json", target);
+  for (const [relativePath, text] of textUpdates) {
+    await writeFile(path.join(repoRoot, relativePath), text, "utf8");
   }
 
-  // 4. Persist active origin config for consumerrights runtime & future switches
-  await writeJson("sites/consumerrights/origins.json", target);
-
-  // 5. Rebuild sites (copies firewall bundle + rebuilds networks)
-  execFileSync(process.execPath, [path.join(REPO_ROOT, "scripts", "build-sites.mjs")], {
-    stdio: "inherit",
-  });
+  execFileSync(
+    process.execPath,
+    [path.join(repoRoot, "scripts", "build-sites.mjs")],
+    { cwd: repoRoot, stdio: "inherit" }
+  );
 
   console.log("\nConfigured origins:");
   console.log(`  rights (Origin 1): ${target.rights}`);
@@ -139,7 +201,13 @@ async function main() {
   console.log(`  rogue  (Origin 3): ${target.rogue}`);
 }
 
-main().catch((err) => {
-  console.error(err.message);
-  process.exit(1);
-});
+const isCli =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+
+if (isCli) {
+  main().catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}

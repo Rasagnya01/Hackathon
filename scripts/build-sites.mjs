@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
@@ -23,7 +24,6 @@ const FIREWALL_FILES = [
  * generate self-contained sites/consumerrights/linter.html for Cloudflare Pages.
  */
 export async function buildSites() {
-  await rm(FW_DEST, { recursive: true, force: true });
   await mkdir(FW_DEST, { recursive: true });
 
   for (const file of FIREWALL_FILES) {
@@ -51,7 +51,6 @@ export async function buildSites() {
     "scripts",
     "build_network.mjs"
   );
-  const { existsSync } = await import("node:fs");
   if (existsSync(refBuilder)) {
     execFileSync(process.execPath, [path.join(REPO_ROOT, "scripts", "build-networks.mjs")], {
       stdio: "inherit",
@@ -61,4 +60,9 @@ export async function buildSites() {
   }
 }
 
-await buildSites();
+const isCli =
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename);
+
+if (isCli) {
+  await buildSites();
+}

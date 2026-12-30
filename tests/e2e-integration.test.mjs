@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { startAllServers } from "../scripts/dev-all.mjs";
 import { WarrantyShieldPage } from "../sites/consumerrights/js/law-engine.js";
+import { createLocalTestPolicy, LOCAL_TEST_ORIGINS } from "./helpers/local-policy.mjs";
 
 test("E2E 3-origin flow: Consent Gate -> :8103 fail-closed block + Exhibit A -> Self-Healing Reroute -> :8102 -> Irreversible Booking + Tamper Check", async (t) => {
   const handles = await startAllServers();
@@ -23,6 +24,8 @@ test("E2E 3-origin flow: Consent Gate -> :8103 fail-closed block + Exhibit A -> 
 
   // 2. Initialize real WarrantyShieldPage (zero stubs)
   const page = new WarrantyShieldPage();
+  page.policy = createLocalTestPolicy();
+  page.syncPartnersFromPolicy();
   await page.ensurePolicyLoaded();
 
   const consentLog = [];
@@ -68,17 +71,26 @@ test("E2E 3-origin flow: Consent Gate -> :8103 fail-closed block + Exhibit A -> 
   globalThis.fetch = originalFetch;
 
   // 5. Real cross-origin routing starting at rogue peer :8103 -> blocks & reroutes to :8102
-  const routeResult = await page.routeWithAgenticFirewall("http://[::1]:8103", originalFetch);
+  const localOrigins = new Set(Object.values(LOCAL_TEST_ORIGINS));
+  const localOnlyFetch = async (input, init) => {
+    const url = new URL(String(input));
+    assert.ok(localOrigins.has(url.origin), `E2E attempted non-local request: ${url.origin}`);
+    return originalFetch(input, init);
+  };
+  const routeResult = await page.routeWithAgenticFirewall(
+    LOCAL_TEST_ORIGINS.rogue,
+    localOnlyFetch
+  );
 
   assert.equal(routeResult.ok, true);
   assert.equal(routeResult.rerouted, true);
   assert.deepEqual(
     consentLog.map((c) => c.origin),
-    ["http://[::1]:8103", "http://localhost:8102"]
+    [LOCAL_TEST_ORIGINS.rogue, LOCAL_TEST_ORIGINS.portal]
   );
 
   // Blocked rogue peer assertions
-  assert.equal(routeResult.blockedPeer.origin, "http://[::1]:8103");
+  assert.equal(routeResult.blockedPeer.origin, LOCAL_TEST_ORIGINS.rogue);
   assert.equal(routeResult.blockedPeer.verdict.code, "FAIL_CLOSED_SLY_DATA_VIOLATION");
   assert.deepEqual(
     routeResult.blockedPeer.verdict.deniedFields.sort(),
@@ -95,14 +107,14 @@ test("E2E 3-origin flow: Consent Gate -> :8103 fail-closed block + Exhibit A -> 
   assert.equal(routeResult.sanitizedOutbound.sanitizedPayload.card_last4, undefined);
 
   // Live depot slots & part stock loaded from :8102
-  assert.equal(routeResult.certifiedPortal.origin, "http://localhost:8102");
+  assert.equal(routeResult.certifiedPortal.origin, LOCAL_TEST_ORIGINS.portal);
   assert.ok(routeResult.certifiedPortal.selectedDepot.name.includes("Pacific Certified Repair Depot"));
   assert.ok(routeResult.certifiedPortal.selectedDepot.availableSlots.length > 0);
   assert.ok(routeResult.certifiedPortal.selectedDepot.partStock.oem_battery_pack);
 
   // 6. Irreversible claim booking + SHA-256 chain verify + 1-byte tamper detection
   const booking = await page.submitProtectedClaim({
-    partnerOrigin: "http://localhost:8102",
+    partnerOrigin: LOCAL_TEST_ORIGINS.portal,
     expectedVersion: page.version,
     acknowledgedFeeUsd: 0,
   });

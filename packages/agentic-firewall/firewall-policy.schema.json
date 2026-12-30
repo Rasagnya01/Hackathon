@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://consumerrights.example/schemas/firewall-policy.schema.json",
+  "$id": "https://hackathon-6nb.pages.dev/firewall/firewall-policy.schema.json",
   "title": "AgenticFirewall Declarative Policy",
   "description": "Deterministic fail-closed policy schema for cross-origin sly_data filtering, origin allowlisting, certified rerouting, and SHA-256 evidence logging.",
   "type": "object",
@@ -24,11 +24,15 @@
     },
     "mode": {
       "type": "string",
-      "enum": ["fail-closed"]
+      "enum": [
+        "fail-closed"
+      ]
     },
     "defaultAction": {
       "type": "string",
-      "enum": ["deny"]
+      "enum": [
+        "deny"
+      ]
     },
     "maxRequestChars": {
       "type": "integer",
@@ -79,11 +83,17 @@
     "evidence": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["hashAlgorithm", "chainEntries", "retainRawHostilePayloads"],
+      "required": [
+        "hashAlgorithm",
+        "chainEntries",
+        "retainRawHostilePayloads"
+      ],
       "properties": {
         "hashAlgorithm": {
           "type": "string",
-          "enum": ["SHA-256"]
+          "enum": [
+            "SHA-256"
+          ]
         },
         "chainEntries": {
           "type": "boolean"

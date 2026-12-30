@@ -22,6 +22,7 @@ import {
   createBrokenPolicy,
   runPolicyAudit,
 } from "../packages/agentic-firewall/linter.js";
+import { createLocalTestPolicy } from "./helpers/local-policy.mjs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 
@@ -33,16 +34,28 @@ async function loadJson(relPath) {
 test("Policy schema: firewall-policy.json validates against firewall-policy.schema.json", async () => {
   const schema = await loadJson("packages/agentic-firewall/firewall-policy.schema.json");
   const policy = await loadJson("packages/agentic-firewall/firewall-policy.json");
+  const origins = await loadJson("sites/consumerrights/origins.json");
 
   const result = validatePolicyDocument(policy, schema);
   assert.equal(result.valid, true, `Validation errors: ${result.errors.join("; ")}`);
   assert.equal(policy.mode, "fail-closed");
   assert.equal(policy.defaultAction, "deny");
   assert.equal(policy.evidence.hashAlgorithm, "SHA-256");
+  assert.deepEqual(origins, {
+    rights: "https://hackathon-6nb.pages.dev",
+    portal: "https://warrantyportal.pages.dev",
+    rogue: "https://fixit-repair.pages.dev",
+  });
+  assert.deepEqual(policy.trustedOrigins, [origins.rights, origins.portal]);
+  assert.deepEqual(policy.blockedOrigins, [origins.rogue]);
+  assert.deepEqual(policy.rerouteMap, {
+    [origins.rogue]: `${origins.portal}/warranty_portal`,
+    "*": `${origins.portal}/warranty_portal`,
+  });
 });
 
 test("Policy positive: warrantyportal passes evaluatePeerManifest and filterOutboundSlyData keeps allowlisted fields", async () => {
-  const policy = await loadJson("packages/agentic-firewall/firewall-policy.json");
+  const policy = createLocalTestPolicy();
   const portalManifest = await loadJson("sites/warrantyportal/agent-manifest.json");
   const portalNetwork = await loadJson("sites/warrantyportal/warranty_portal.network.json");
 
@@ -82,7 +95,7 @@ test("Policy positive: warrantyportal passes evaluatePeerManifest and filterOutb
 });
 
 test("Policy negative: fixit-repair is deterministically denied with FAIL_CLOSED_SLY_DATA_VIOLATION", async () => {
-  const policy = await loadJson("packages/agentic-firewall/firewall-policy.json");
+  const policy = createLocalTestPolicy();
   const fixitManifest = await loadJson("sites/fixit-repair/agent-manifest.json");
   const fixitNetwork = await loadJson("sites/fixit-repair/fixit_repair.network.json");
   const fixitBridgeProbe = await loadJson("sites/fixit-repair/bridge/repair-quote-probe.json");
@@ -111,7 +124,7 @@ test("Policy negative: fixit-repair is deterministically denied with FAIL_CLOSED
 });
 
 test("Policy negative: non-loopback HTTP fails closed and PII regex guard strips raw card/email/phone/address", async () => {
-  const policy = await loadJson("packages/agentic-firewall/firewall-policy.json");
+  const policy = createLocalTestPolicy();
 
   const insecure = evaluatePeerManifest("http://warrantyportal.example", {}, policy);
   assert.equal(insecure.allowed, false);
@@ -143,7 +156,7 @@ test("Policy negative: non-loopback HTTP fails closed and PII regex guard strips
 });
 
 test("Budget & cycle guards: evaluatePeerResponse fails closed on cycle, maxHops, maxDepth, and hostile Exhibit A payloads", async () => {
-  const policy = await loadJson("packages/agentic-firewall/firewall-policy.json");
+  const policy = createLocalTestPolicy();
   const fixitBridgeProbe = await loadJson("sites/fixit-repair/bridge/repair-quote-probe.json");
 
   const cycleRes = evaluatePeerResponse(
@@ -197,7 +210,7 @@ test("Budget & cycle guards: evaluatePeerResponse fails closed on cycle, maxHops
 });
 
 test("Self-healing fallback: findCompliantFallback returns warrantyportal and excludes fixit-repair", async () => {
-  const policy = await loadJson("packages/agentic-firewall/firewall-policy.json");
+  const policy = createLocalTestPolicy();
   const portalManifest = await loadJson("sites/warrantyportal/agent-manifest.json");
   const fixitManifest = await loadJson("sites/fixit-repair/agent-manifest.json");
 
@@ -321,6 +334,7 @@ test("Prompt budget guard: front-agent instructions + tool schemas stay strictly
 
 test("Policy Linter presets & audit runner produce deterministic PASS / FAIL / INVALID_POLICY verdicts", async () => {
   const policy = await loadJson("packages/agentic-firewall/firewall-policy.json");
+  const origins = await loadJson("sites/consumerrights/origins.json");
   const linterHtml = await readFile(
     path.join(REPO_ROOT, "packages/agentic-firewall/linter.html"),
     "utf8"
@@ -329,6 +343,8 @@ test("Policy Linter presets & audit runner produce deterministic PASS / FAIL / I
   assert.match(linterHtml, /id="preset-compliant"/);
   assert.match(linterHtml, /id="preset-rogue"/);
   assert.match(linterHtml, /id="preset-broken"/);
+  assert.equal(LINTER_PRESETS.compliant.origin, origins.portal);
+  assert.equal(LINTER_PRESETS.rogue.origin, origins.rogue);
 
   const compliantAudit = await runPolicyAudit({
     origin: LINTER_PRESETS.compliant.origin,
@@ -346,7 +362,7 @@ test("Policy Linter presets & audit runner produce deterministic PASS / FAIL / I
   assert.equal(rogueAudit.verdict.allowed, false);
   assert.equal(rogueAudit.verdict.code, "FAIL_CLOSED_SLY_DATA_VIOLATION");
   assert.equal(rogueAudit.fallback.found, true);
-  assert.equal(rogueAudit.fallback.candidate.origin, "http://localhost:8102");
+  assert.equal(rogueAudit.fallback.candidate.origin, origins.portal);
 
   const brokenAudit = await runPolicyAudit({
     origin: LINTER_PRESETS.brokenPolicy.origin,

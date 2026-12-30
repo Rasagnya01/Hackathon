@@ -16,7 +16,7 @@
     "version": 1
   },
   "link_labels": {
-    "http://localhost:8102/warranty_portal": "WarrantyPortal Certified Repair"
+    "https://warrantyportal.pages.dev/warranty_portal": "WarrantyPortal Certified Repair"
   },
   "commondefs": {
     "replacement_strings": {
@@ -64,13 +64,13 @@
           ]
         }
       },
-      "instructions": "\nYou are the assistant on the {site_name} website. You help visitors check statutory consumer warranty protections, prepare a non-PII claim brief, and route certified repairs safely.\n{grounding_rules}\nHow to work:\n- For statutory checks, call website_check_statutory_rights directly (deterministic, zero extra LLM calls).\n- For certified warranty repair lookup or claim routing, ask http://localhost:8102/warranty_portal with non-PII product_category, purchase_state, purchase_date, and defect_summary.\n- Keep your summary concise and grounded in tool output.\n{partner_rules}\n{cruse_rules}\n",
+      "instructions": "\nYou are the assistant on the {site_name} website. You help visitors check statutory consumer warranty protections, prepare a non-PII claim brief, and route certified repairs safely.\n{grounding_rules}\nHow to work:\n- For statutory checks, call website_check_statutory_rights directly (deterministic, zero extra LLM calls).\n- For certified warranty repair lookup or claim routing, ask https://warrantyportal.pages.dev/warranty_portal with non-PII product_category, purchase_state, purchase_date, and defect_summary.\n- Keep your summary concise and grounded in tool output.\n{partner_rules}\n{cruse_rules}\n",
       "tools": [
         "website_get_shield_state",
         "website_check_statutory_rights",
         "website_prepare_claim_brief",
         "website_submit_protected_claim",
-        "http://localhost:8102/warranty_portal"
+        "https://warrantyportal.pages.dev/warranty_portal"
       ]
     },
     {

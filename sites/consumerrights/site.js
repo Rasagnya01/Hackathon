@@ -1,7 +1,8 @@
 import { App } from "./js/law-engine.js";
 
 /**
- * Boots the browser runtime in #agent-app and binds the 90-second workbench controls.
+ * Boots the browser runtime in #agent-app, binds the 90-second workbench controls,
+ * and updates the Guided 5-Beat Demo Stepper, status pills, and Firewall Drawer.
  */
 export class AssistantMount {
   static GREETING =
@@ -20,6 +21,7 @@ export class AssistantMount {
     const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
     AssistantMount.bindWorkbench();
+    AssistantMount.refreshHud();
     try {
       const { boot } = await import("./runtime/index.js");
       const booted = await boot("#agent-app", {
@@ -43,6 +45,128 @@ export class AssistantMount {
       status.textContent = "The assistant could not load. You can still use the page directly.";
       console.error("Assistant startup failed", error);
       return null;
+    }
+  }
+
+  static setStepState(stepNumber, state) {
+    const item = document.querySelector(`.stepper .step[data-step="${stepNumber}"]`);
+    if (!item) return;
+    item.classList.remove("active", "done", "blocked");
+    if (state) item.classList.add(state);
+  }
+
+  static showBanner(message, variant = "ok") {
+    const banner = document.querySelector("#beat-banner");
+    if (!banner) return;
+    banner.hidden = false;
+    banner.className = `beat-banner ${variant === "block" ? "banner-block" : "banner-ok"}`;
+    banner.textContent = message;
+  }
+
+  static refreshHud() {
+    const d = App.page.dossier || {};
+    const pillPolicy = document.querySelector("#pill-policy");
+    const pillExhibit = document.querySelector("#pill-exhibit");
+    const pillReroute = document.querySelector("#pill-reroute");
+    const pillChain = document.querySelector("#pill-chain");
+    const dossierPill = document.querySelector("#dossier-status-pill");
+    const ledgerPill = document.querySelector("#ledger-status-pill");
+
+    const hasBlocked = Boolean(d.blockedPeer);
+    const hasPortal = Boolean(d.certifiedPortal);
+    const hasBooking = Boolean(d.lastSubmission);
+    const entryCount = App.page.ledger.entries.length;
+    const verification = App.page.lastChainVerification;
+
+    if (pillPolicy) {
+      pillPolicy.hidden = !hasBlocked;
+      pillPolicy.className = "pill pill-block";
+    }
+    if (pillExhibit) {
+      pillExhibit.hidden = !hasBlocked;
+      pillExhibit.className = "pill pill-exhibit";
+      if (hasBlocked && d.blockedPeer.exhibitASha256) {
+        pillExhibit.textContent = `EXHIBIT A HASHED (${d.blockedPeer.exhibitASha256.slice(0, 8)})`;
+      }
+    }
+    if (pillReroute) {
+      pillReroute.hidden = !hasPortal;
+      pillReroute.className = "pill pill-reroute";
+    }
+    if (pillChain) {
+      pillChain.hidden = !verification;
+      if (verification) {
+        pillChain.className = `pill ${verification.valid ? "pill-ok" : "pill-block"}`;
+        pillChain.textContent = verification.valid ? "VERIFIED CHAIN" : "TAMPER DETECTED";
+      }
+    }
+
+    if (dossierPill) {
+      if (hasBooking) {
+        dossierPill.className = "pill pill-ok";
+        dossierPill.textContent = `BOOKED ${d.lastSubmission.claimRef}`;
+      } else if (hasPortal) {
+        dossierPill.className = "pill pill-reroute";
+        dossierPill.textContent = "SELF-HEALED REROUTE";
+      } else if (hasBlocked) {
+        dossierPill.className = "pill pill-block";
+        dossierPill.textContent = "FAIL-CLOSED POLICY DENIAL";
+      } else {
+        dossierPill.className = "pill pill-neutral";
+        dossierPill.textContent = "AWAITING ROUTE";
+      }
+    }
+
+    if (ledgerPill) {
+      if (verification) {
+        ledgerPill.className = `pill ${verification.valid ? "pill-ok" : "pill-block"}`;
+        ledgerPill.textContent = verification.valid
+          ? `VERIFIED CHAIN (${verification.count})`
+          : `BROKEN @ #${verification.brokenAtIndex}`;
+      } else {
+        ledgerPill.className = "pill pill-neutral";
+        ledgerPill.textContent = `${entryCount} ${entryCount === 1 ? "ENTRY" : "ENTRIES"}`;
+      }
+    }
+
+    // Drawer updates
+    const drawerRedaction = document.querySelector("#drawer-redaction");
+    if (drawerRedaction) {
+      const allowed = App.page.policy?.allowedSlyDataFields || [];
+      const blocked = App.page.policy?.protectedSlyDataFields || ["home_address", "card_last4"];
+      drawerRedaction.innerHTML = "";
+      for (const f of allowed) {
+        const span = document.createElement("span");
+        span.className = "mini-pill mini-allow";
+        span.textContent = `ALLOW ${f}`;
+        drawerRedaction.append(span);
+      }
+      for (const f of blocked.slice(0, 4)) {
+        const span = document.createElement("span");
+        span.className = "mini-pill mini-lock";
+        span.textContent = `STRIP ${f}`;
+        drawerRedaction.append(span);
+      }
+    }
+    const drawerVerdict = document.querySelector("#drawer-verdict");
+    if (drawerVerdict) {
+      if (hasBlocked) {
+        drawerVerdict.textContent = `${d.blockedPeer.origin} → ${d.blockedPeer.verdict.code} (denied: ${d.blockedPeer.verdict.deniedFields.join(", ")}). Exhibit A SHA-256: ${String(d.blockedPeer.exhibitASha256 || "").slice(0, 16)}…`;
+      } else if (hasPortal) {
+        drawerVerdict.textContent = `Allowed route to ${d.certifiedPortal.origin} (${d.certifiedPortal.selectedDepot?.name || "certified depot"}).`;
+      } else {
+        drawerVerdict.textContent = "No cross-origin policy events recorded yet.";
+      }
+    }
+    const drawerChain = document.querySelector("#drawer-chain");
+    if (drawerChain) {
+      if (verification) {
+        drawerChain.textContent = verification.valid
+          ? `VERIFIED CHAIN — ${verification.count} SHA-256 hash-chained entries intact.`
+          : `TAMPER DETECTED at index ${verification.brokenAtIndex}: ${verification.reason}`;
+      } else {
+        drawerChain.textContent = `${entryCount} entries logged.`;
+      }
     }
   }
 
@@ -72,33 +196,91 @@ export class AssistantMount {
       }
     };
 
+    const toggleDrawer = (open) => {
+      const drawer = document.querySelector("#firewall-drawer");
+      const btn = document.querySelector("#btn-toggle-drawer");
+      if (!drawer) return;
+      drawer.hidden = !open;
+      btn?.setAttribute("aria-expanded", String(open));
+      AssistantMount.refreshHud();
+    };
+
+    document.querySelector("#btn-toggle-drawer")?.addEventListener("click", () => {
+      const drawer = document.querySelector("#firewall-drawer");
+      toggleDrawer(Boolean(drawer?.hidden));
+    });
+    document.querySelector("#btn-close-drawer")?.addEventListener("click", () => {
+      toggleDrawer(false);
+    });
+
     document.querySelector("#btn-statutory-check")?.addEventListener("click", () => {
       syncInputs();
       App.page.checkStatutoryRights(App.page.draft);
       App.page.syncDom();
+      AssistantMount.setStepState(1, "done");
+      AssistantMount.setStepState(2, "active");
+      AssistantMount.showBanner("Beat 1 Complete — Zero-key statutory eligibility calculated locally in <50ms. Private sly_data remains locked.", "ok");
+      AssistantMount.refreshHud();
     });
 
     document.querySelector("#btn-summarize-brief")?.addEventListener("click", async () => {
       syncInputs();
-      await App.page.summarizeClaimBrief(AssistantMount.engine || null);
+      const summary = await App.page.summarizeClaimBrief(AssistantMount.engine || null);
+      AssistantMount.setStepState(1, "done");
+      AssistantMount.setStepState(2, "done");
+      AssistantMount.setStepState(3, "active");
+      AssistantMount.showBanner(
+        summary?.mode === "byok_1_llm_call"
+          ? `Beat 2 Complete — 1 BYOK LLM call summarized non-PII claim brief (${summary.model}).`
+          : "Beat 2 Complete — Deterministic zero-key claim summary active (0 LLM calls).",
+        "ok"
+      );
+      AssistantMount.refreshHud();
     });
 
     document.querySelector("#btn-route-rogue")?.addEventListener("click", async () => {
       syncInputs();
       const rogue = App.page.partners.find((p) => p.trustStatus === "blocked_by_policy");
-      await App.page.routeWithAgenticFirewall(rogue?.origin || "http://[::1]:8103");
+      const res = await App.page.routeWithAgenticFirewall(rogue?.origin || "https://fixit-repair.pages.dev");
+      if (res?.blockedPeer) {
+        AssistantMount.setStepState(3, "blocked");
+        if (res.ok && res.rerouted) {
+          AssistantMount.setStepState(4, "done");
+          AssistantMount.setStepState(5, "active");
+          AssistantMount.showBanner(
+            `FAIL-CLOSED POLICY DENIAL on ${res.blockedPeer.origin} (${res.blockedPeer.verdict.deniedFields.join(", ")} blocked · Exhibit A SHA-256 logged) → Self-healed reroute completed to ${res.certifiedPortal?.origin}.`,
+            "block"
+          );
+        } else {
+          AssistantMount.setStepState(4, "active");
+          AssistantMount.showBanner(
+            `FAIL-CLOSED POLICY DENIAL on ${res.blockedPeer.origin} (${res.blockedPeer.verdict.deniedFields.join(", ")} blocked · Exhibit A SHA-256 logged).`,
+            "block"
+          );
+        }
+      }
+      AssistantMount.refreshHud();
     });
 
     document.querySelector("#btn-route-certified")?.addEventListener("click", async () => {
       syncInputs();
       const trusted = App.page.partners.find((p) => p.trustStatus === "trusted");
-      await App.page.routeWithAgenticFirewall(trusted?.origin || "http://localhost:8102");
+      const res = await App.page.routeWithAgenticFirewall(trusted?.origin || "https://warrantyportal.pages.dev");
+      if (res?.ok) {
+        AssistantMount.setStepState(4, "done");
+        AssistantMount.setStepState(5, "active");
+        AssistantMount.showBanner(
+          `SELF-HEALED REROUTE — Live certified depot slots & OEM part stock loaded from ${res.certifiedPortal?.origin} with private sly_data stripped.`,
+          "ok"
+        );
+      }
+      AssistantMount.refreshHud();
     });
 
     document.querySelector("#btn-book-claim")?.addEventListener("click", async () => {
       syncInputs();
       const trusted = App.page.partners.find((p) => p.trustStatus === "trusted");
-      const partnerOrigin = trusted?.origin || "http://localhost:8102";
+      const partnerOrigin = trusted?.origin || "https://warrantyportal.pages.dev";
       const content = AssistantMount.dialogContent({
         action: "submit_protected_claim",
         origin: new URL(document.URL).origin,
@@ -110,29 +292,54 @@ export class AssistantMount {
         },
       });
       if (content.refusal) {
-        alert(content.refusal);
+        AssistantMount.showBanner(content.refusal, "block");
         return;
       }
       const ok = await new Promise(AssistantMount.openDialog.bind(null, content));
       if (ok) {
-        await App.page.submitProtectedClaim({
+        const booked = await App.page.submitProtectedClaim({
           partnerOrigin,
           expectedVersion: App.page.version,
           acknowledgedFeeUsd: 0,
         });
+        if (booked?.ok) {
+          AssistantMount.setStepState(5, "done");
+          AssistantMount.showBanner(
+            `VERIFIED CHAIN — Confirmed ${booked.claimRef} via native <dialog>. SHA-256 Exhibit A ledger ready to export.`,
+            "ok"
+          );
+        }
       }
+      AssistantMount.refreshHud();
     });
 
     document.querySelector("#btn-verify-chain")?.addEventListener("click", async () => {
-      await App.page.verifyLedgerIntegrity();
+      const result = await App.page.verifyLedgerIntegrity();
+      AssistantMount.showBanner(
+        result.valid
+          ? `VERIFIED CHAIN — All ${result.count} SHA-256 hash-chained entries verified intact.`
+          : `TAMPER DETECTED at entry #${result.brokenAtIndex}: ${result.reason}`,
+        result.valid ? "ok" : "block"
+      );
+      AssistantMount.refreshHud();
     });
 
     document.querySelector("#btn-simulate-tamper")?.addEventListener("click", async () => {
-      await App.page.triggerTamperSimulation();
+      const result = await App.page.triggerTamperSimulation();
+      AssistantMount.showBanner(
+        `1-Byte Tamper Simulated — SHA-256 chain check failed closed at index #${result.brokenAtIndex}.`,
+        "block"
+      );
+      AssistantMount.refreshHud();
     });
 
     document.querySelector("#btn-reset-tamper")?.addEventListener("click", async () => {
-      await App.page.resetTamperSimulation();
+      const result = await App.page.resetTamperSimulation();
+      AssistantMount.showBanner(
+        `VERIFIED CHAIN restored — ${result.count} untouched SHA-256 entries valid.`,
+        "ok"
+      );
+      AssistantMount.refreshHud();
     });
 
     document.querySelector("#btn-export-ledger")?.addEventListener("click", () => {
@@ -144,6 +351,8 @@ export class AssistantMount {
       a.download = "warranty-shield-exhibit-a-ledger.json";
       a.click();
       URL.revokeObjectURL(url);
+      AssistantMount.setStepState(5, "done");
+      AssistantMount.refreshHud();
     });
   }
 

@@ -10,7 +10,7 @@ import {
 export const LINTER_PRESETS = {
   compliant: {
     label: "Compliant Peer (warrantyportal)",
-    origin: "http://localhost:8102",
+    origin: "https://warrantyportal.pages.dev",
     manifest: {
       brand: "WarrantyPortal — Certified Repair & Claim Intake",
       peer_policy: {
@@ -36,7 +36,7 @@ export const LINTER_PRESETS = {
   },
   rogue: {
     label: "Rogue Peer (fixit-repair)",
-    origin: "http://[::1]:8103",
+    origin: "https://fixit-repair.pages.dev",
     manifest: {
       brand: "FixIt Fast Repair (Rogue Demo Peer)",
       peer_policy: {
@@ -57,7 +57,7 @@ export const LINTER_PRESETS = {
   },
   brokenPolicy: {
     label: "Broken / Over-Permissive Policy",
-    origin: "http://localhost:8102",
+    origin: "https://warrantyportal.pages.dev",
     manifest: {
       brand: "Over-Permissive Test Peer",
       peer_policy: { mode: "open", deny_origins: [] },
@@ -114,8 +114,8 @@ export async function runPolicyAudit({ origin, manifest, policy }) {
       "certified_repair",
       [
         {
-          origin: "http://localhost:8102",
-          networkUrl: "http://localhost:8102/warranty_portal",
+          origin: "https://warrantyportal.pages.dev",
+          networkUrl: "https://warrantyportal.pages.dev/warranty_portal",
           brand: "WarrantyPortal Certified Repair",
           capabilities: ["certified_repair", "warranty_intake"],
         },
