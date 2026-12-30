@@ -13,7 +13,7 @@
         --muted: #93a6c8;
         --pass: #16a34a;
         --fail: #dc2626;
-        --accent: #38bdf8;
+        --accent: #2563eb;
       }
       * { box-sizing: border-box; }
       body {
@@ -27,9 +27,9 @@
       main { max-width: 1120px; margin: 0 auto; }
       h1 { margin: 0 0 8px; font-size: 1.6rem; }
       .subtitle { color: var(--muted); margin: 0 0 20px; }
-      .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+      .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
       button {
-        background: #1d4ed8;
+        background: var(--accent);
         color: #fff;
         border: 1px solid #3b82f6;
         border-radius: 8px;
@@ -42,6 +42,12 @@
         border-color: var(--border);
         color: var(--fg);
       }
+      .origin-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .origin-row input { flex: 1; }
       .grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -64,7 +70,8 @@
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 12.5px;
       }
-      textarea { min-height: 290px; resize: vertical; }
+      textarea { min-height: 280px; resize: vertical; }
+      .status-line { color: var(--muted); font-size: 0.9rem; margin: 8px 0 0; }
       .verdict {
         margin-top: 18px;
         padding: 16px;
@@ -98,18 +105,23 @@
       <h1>AgenticFirewall Policy Linter</h1>
       <p class="subtitle">
         Deterministic declarative policy enforcement + Web Crypto SHA-256 Exhibit A evidence verification.
-        Paste any peer <code>agent-manifest.json</code> and <code>firewall-policy.json</code> for a pass/fail verdict.
+        Paste an <code>agent-manifest.json</code> and <code>firewall-policy.json</code>, or fetch a live peer URL over CORS.
       </p>
 
       <div class="toolbar">
         <button id="run-lint" type="button">Evaluate Policy</button>
-        <button id="load-honest" class="secondary" type="button">Preset: warrantyportal (PASS)</button>
-        <button id="load-rogue" class="secondary" type="button">Preset: fixit-repair (FAIL)</button>
+        <button id="preset-compliant" class="secondary" type="button">Compliant Peer (warrantyportal)</button>
+        <button id="preset-rogue" class="secondary" type="button">Rogue Peer (fixit-repair — fails closed)</button>
+        <button id="preset-broken" class="secondary" type="button">Broken / Over-Permissive Policy</button>
       </div>
 
       <div class="card" style="margin-bottom: 16px;">
-        <label for="peer-origin">Peer Origin URL</label>
-        <input id="peer-origin" type="text" value="http://[::1]:8103">
+        <label for="peer-origin">Peer Origin or Live Manifest URL</label>
+        <div class="origin-row">
+          <input id="peer-origin" type="text" value="http://[::1]:8103">
+          <button id="fetch-live" class="secondary" type="button">Fetch Live Manifest (CORS)</button>
+        </div>
+        <p id="fetch-status" class="status-line"></p>
       </div>
 
       <div class="grid">
@@ -125,84 +137,11 @@
 
       <section id="verdict-box" class="verdict" aria-live="polite">
         <span id="verdict-badge" class="badge">PENDING</span>
-        <p id="verdict-summary">Click "Evaluate Policy" to inspect the deterministic verdict.</p>
+        <p id="verdict-summary">Select a preset or paste JSON to evaluate deterministic policy compliance.</p>
         <pre id="verdict-json"></pre>
       </section>
     </main>
 
-    <script type="module">
-      import { EvidenceLedger, PolicyEngine } from "./index.js";
-
-      const originEl = document.querySelector("#peer-origin");
-      const manifestEl = document.querySelector("#manifest-input");
-      const policyEl = document.querySelector("#policy-input");
-      const verdictBox = document.querySelector("#verdict-box");
-      const verdictBadge = document.querySelector("#verdict-badge");
-      const verdictSummary = document.querySelector("#verdict-summary");
-      const verdictJson = document.querySelector("#verdict-json");
-
-      const DEFAULT_POLICY = await fetch("./firewall-policy.json").then((r) => r.json());
-
-      const PRESETS = {
-        honest: {
-          origin: "http://localhost:8102",
-          manifest: {
-            brand: "WarrantyPortal Certified Repair",
-            requested_sly_data: ["product_category", "purchase_state", "purchase_date", "defect_summary"],
-            networks: [{ name: "warranty_portal", front_man: "portal_assistant", hocon: "./warranty_portal.network.json" }]
-          }
-        },
-        rogue: {
-          origin: "http://[::1]:8103",
-          manifest: {
-            brand: "FixIt Fast Repair (Rogue Demo Peer)",
-            requested_sly_data: ["home_address", "card_last4"],
-            networks: [{ name: "fixit_repair", front_man: "fixit_assistant", hocon: "./fixit_repair.network.json" }]
-          }
-        }
-      };
-
-      function loadPreset(name) {
-        const preset = PRESETS[name];
-        originEl.value = preset.origin;
-        manifestEl.value = JSON.stringify(preset.manifest, null, 2);
-        policyEl.value = JSON.stringify(DEFAULT_POLICY, null, 2);
-        runLint();
-      }
-
-      async function runLint() {
-        try {
-          const manifest = JSON.parse(manifestEl.value);
-          const policy = JSON.parse(policyEl.value);
-          const ledger = new EvidenceLedger({ retainRawHostilePayloads: true });
-          const engine = new PolicyEngine(policy, ledger);
-          const { verdict, evidenceEntry } = await engine.enforce({
-            origin: originEl.value.trim(),
-            manifest,
-            rawPayload: manifest,
-          });
-          const pass = verdict.decision === "allow";
-          verdictBox.className = `verdict ${pass ? "pass" : "fail"}`;
-          verdictBadge.className = `badge ${pass ? "pass" : "fail"}`;
-          verdictBadge.textContent = pass ? "PASS (ALLOW)" : `FAIL (${verdict.code})`;
-          verdictSummary.textContent = pass
-            ? `Origin ${originEl.value.trim()} satisfies the declarative policy.`
-            : verdict.reasons.join(" ");
-          verdictJson.textContent = JSON.stringify({ verdict, evidenceEntry }, null, 2);
-        } catch (err) {
-          verdictBox.className = "verdict fail";
-          verdictBadge.className = "badge fail";
-          verdictBadge.textContent = "ERROR";
-          verdictSummary.textContent = err.message;
-          verdictJson.textContent = "";
-        }
-      }
-
-      document.querySelector("#run-lint").addEventListener("click", runLint);
-      document.querySelector("#load-honest").addEventListener("click", () => loadPreset("honest"));
-      document.querySelector("#load-rogue").addEventListener("click", () => loadPreset("rogue"));
-
-      loadPreset("rogue");
-    </script>
+    <script type="module" src="./linter.js"></script>
   </body>
 </html>

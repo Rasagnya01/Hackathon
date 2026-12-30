@@ -1,7 +1,12 @@
 export {
   PolicyEngine,
+  evaluatePeerManifest,
   evaluatePeerRequest,
+  evaluatePeerResponse,
   extractManifestRequestedSlyData,
+  filterOutboundSlyData,
+  findCompliantFallback,
+  isTransportAllowed,
   lintManifestAndPolicy,
   normalizeOrigin,
   validatePolicyDocument,
@@ -9,6 +14,11 @@ export {
 
 export {
   EvidenceLedger,
+  GENESIS_HASH,
+  appendEntry,
   canonicalJson,
+  exportLedgerJson,
   sha256Hex,
+  simulateTamper,
+  verifyChain,
 } from "./evidence-ledger.js";
