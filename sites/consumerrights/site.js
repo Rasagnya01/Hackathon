@@ -9,10 +9,10 @@ export class AssistantMount {
 
   static DIALOGS = {
     submit_protected_claim: {
-      title: "Submit protected warranty claim?",
-      sentence: "We will record this non-PII claim brief for the certified portal shown below.",
-      confirm: "Submit protected claim",
-      decline: "Keep editing draft",
+      title: "Confirm your free warranty repair?",
+      sentence: "We will book this non-PII warranty repair at the authorized shop below for $0.00.",
+      confirm: "Confirm Free Warranty Repair",
+      decline: "Keep reviewing",
     },
   };
 
@@ -41,6 +41,7 @@ export class AssistantMount {
     const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
     AssistantMount.bindThemeToggle();
+    AssistantMount.bindDrawers();
     AssistantMount.bindWorkbench();
     try {
       const { boot } = await import("./runtime/index.js");
@@ -55,14 +56,22 @@ export class AssistantMount {
       booted.engine.onConsent = AssistantMount.consent;
       const needsKey = AssistantMount.needsKey(booted.engine);
       const pill = document.querySelector("#byok-status-pill");
+      const routerStatus = document.querySelector("#judge-router-status");
       if (pill) {
         if (needsKey) {
           pill.textContent = "Zero-Key Ready";
           pill.className = "badge badge-emerald";
+          if (routerStatus) {
+            routerStatus.textContent =
+              "Router: Zero-key deterministic local engine · Optional BYOK stays strictly in browser tab memory.";
+          }
         } else {
           const router = String(booted.engine.byokRouter || booted.engine.manifest?.llm_router?.base_url || "");
           pill.textContent = router.includes("otari.ai") ? "Otari Connected" : "BYOK Active";
           pill.className = "badge badge-emerald";
+          if (routerStatus) {
+            routerStatus.textContent = `Router: ${router || "BYOK"} · Model: ${booted.engine.selectedModel || "alibaba/qwen3.8-flash"}`;
+          }
         }
       }
       status.textContent = needsKey
@@ -96,6 +105,44 @@ export class AssistantMount {
       } catch {}
       syncLabel();
     });
+  }
+
+  static bindDrawers() {
+    const judgeBtn = document.querySelector("#btn-judge-proof");
+    const judgeDrawer = document.querySelector("#judge-proof-drawer");
+    const viewEvidenceBtn = document.querySelector("#btn-view-evidence");
+    const aiBtn = document.querySelector("#btn-ai-settings");
+    const aiCloseBtn = document.querySelector("#btn-close-ai");
+    const aiPanel = document.querySelector("#assistant");
+
+    const toggleJudge = (forceOpen = null) => {
+      if (!judgeDrawer || !judgeBtn) return;
+      const open = forceOpen !== null ? forceOpen : judgeDrawer.hidden;
+      judgeDrawer.hidden = !open;
+      judgeBtn.setAttribute("aria-expanded", String(open));
+      if (open) {
+        App.page.syncDom();
+        judgeDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    };
+
+    const toggleAi = (forceOpen = null) => {
+      if (!aiPanel || !aiBtn) return;
+      const open = forceOpen !== null ? forceOpen : aiPanel.hidden;
+      aiPanel.hidden = !open;
+      aiBtn.setAttribute("aria-expanded", String(open));
+      if (open) {
+        aiPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    };
+
+    judgeBtn?.addEventListener("click", () => toggleJudge());
+    viewEvidenceBtn?.addEventListener("click", () => {
+      toggleJudge(true);
+      document.querySelector("#forensic-denial-card")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    aiBtn?.addEventListener("click", () => toggleAi());
+    aiCloseBtn?.addEventListener("click", () => toggleAi(false));
   }
 
   static bindWorkbench() {

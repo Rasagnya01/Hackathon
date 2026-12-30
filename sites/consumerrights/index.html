@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Warranty Shield × AgenticFirewall — Consumer Rights Portal</title>
+    <title>Warranty Shield — Check Your Free Warranty Rights &amp; Book a Safe Repair</title>
     <link rel="icon" href="data:,">
     <link rel="agent-manifest" href="./agent-manifest.json">
     <link rel="stylesheet" href="./styles.css">
@@ -27,20 +27,214 @@
           <div class="brand-mark" aria-hidden="true">WS</div>
           <div>
             <h1 class="brand-title">Warranty Shield</h1>
-            <div class="brand-sub">Consumer Rights &amp; Cross-Origin Claim Workbench</div>
+            <div class="brand-sub">Free Consumer Warranty Rights &amp; Safe Repair</div>
           </div>
           <span class="badge badge-emerald">Protected by AgenticFirewall</span>
         </div>
 
         <div class="topbar-controls">
           <span id="byok-status-pill" class="badge badge-emerald">Zero-Key Ready</span>
+          <button
+            id="btn-ai-settings"
+            class="btn secondary sm"
+            type="button"
+            aria-controls="assistant"
+            aria-expanded="false"
+          >
+            AI Assistant Settings — Optional
+          </button>
+          <button
+            id="btn-judge-proof"
+            class="btn secondary sm"
+            type="button"
+            aria-controls="judge-proof-drawer"
+            aria-expanded="false"
+          >
+            Under the Hood · Judge Proof
+          </button>
           <button id="theme-toggle" class="btn secondary sm" type="button">Obsidian Dark</button>
           <a class="nav-link" href="./linter.html">Policy Linter &rarr;</a>
         </div>
       </div>
+    </header>
 
-      <nav class="stepper-bar" aria-label="Claim protection progress">
-        <div class="stepper-inner">
+    <main class="page-shell">
+      <section class="consumer-hero">
+        <h2>Check Your Free Warranty Rights &amp; Book a Safe Repair</h2>
+        <p>
+          Find out what consumer protection laws cover your broken device in milliseconds — no sign-up or AI key required.
+          Your personal address and card details never leave this device.
+        </p>
+      </section>
+
+      <div class="consumer-grid">
+        <!-- STEP 1: Select Device + Private Details Lock Card -->
+        <section class="panel" aria-labelledby="step1-heading">
+          <div class="step-label">Step 1 · Select Your Device</div>
+          <div class="panel-head">
+            <div>
+              <h2 id="step1-heading" class="panel-title">Tell Us About Your Product Issue</h2>
+              <p class="panel-subtitle">Choose a sample receipt or edit the fields below.</p>
+            </div>
+          </div>
+
+          <div class="scenario-strip" role="group" aria-label="Sample device issues">
+            <button id="scenario-laptop" class="scenario-card is-active" type="button" data-scenario="laptop">
+              <strong>Laptop Battery · CA</strong>
+              <span>Swollen battery · California</span>
+            </button>
+            <button id="scenario-appliance" class="scenario-card" type="button" data-scenario="appliance">
+              <strong>Washer Motor · NY</strong>
+              <span>Motor stall · New York</span>
+            </button>
+            <button id="scenario-mobile" class="scenario-card" type="button" data-scenario="mobile">
+              <strong>Phone Screen · TX</strong>
+              <span>OLED flicker · Texas</span>
+            </button>
+          </div>
+
+          <div class="device-split">
+            <div class="subcard">
+              <div class="subcard-head">
+                <h3>Device &amp; Issue Details</h3>
+                <span class="badge badge-emerald">Safe to Share</span>
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="ws-category">Device Type</label>
+                  <select id="ws-category">
+                    <option value="laptop_pc" selected>laptop_pc</option>
+                    <option value="consumer_electronics">consumer_electronics</option>
+                    <option value="home_appliance">home_appliance</option>
+                    <option value="mobile_device">mobile_device</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="ws-state">State</label>
+                  <input id="ws-state" type="text" value="CA" maxlength="2">
+                </div>
+                <div class="field span-2">
+                  <label for="ws-date">Purchase Date</label>
+                  <input id="ws-date" type="date" value="2026-06-15">
+                </div>
+                <div class="field span-2">
+                  <label for="ws-defect">What went wrong?</label>
+                  <input id="ws-defect" type="text" value="Battery swelling prevents chassis from closing.">
+                </div>
+              </div>
+            </div>
+
+            <div class="subcard subcard-private">
+              <div class="subcard-head">
+                <h3>Your Private Details</h3>
+                <span class="badge badge-crimson">Stays on This Device</span>
+              </div>
+              <div class="field">
+                <label for="ws-private-address">Home Address</label>
+                <input id="ws-private-address" type="text" value="742 Evergreen Terrace, San Jose, CA 95112">
+              </div>
+              <div class="field">
+                <label for="ws-private-card">Card Last 4 Digits</label>
+                <input id="ws-private-card" type="text" value="4242" maxlength="4">
+              </div>
+              <p class="panel-subtitle">
+                Locked inside your browser. Never sent to repair shops or external websites.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 2 & 3: Instant Coverage + Primary CTA + Plain-English Status Cards -->
+        <section class="panel" aria-labelledby="step2-heading">
+          <div class="step-label">Step 2 &amp; 3 · Your Rights &amp; Safe Repair</div>
+          <div class="panel-head">
+            <div>
+              <h2 id="step2-heading" class="panel-title">Instant Warranty Coverage Check</h2>
+              <p class="panel-subtitle">Calculated immediately in your browser at zero cost.</p>
+            </div>
+            <span id="statutory-months-badge" class="badge badge-emerald">12 Months Covered</span>
+          </div>
+
+          <div id="statutory-verdict-card" class="coverage-card" aria-live="polite">
+            <div class="coverage-head">
+              <strong>You Are Protected Under Federal &amp; State Warranty Law</strong>
+              <button id="btn-statutory-check" class="btn secondary sm" type="button">Recheck</button>
+            </div>
+            <div id="statutory-citations" class="citation-chips"></div>
+            <p id="statutory-summary-text" class="verdict-summary"></p>
+            <p id="brief-summary-output" class="brief-summary" hidden></p>
+          </div>
+
+          <div class="cta-box">
+            <div>
+              <strong style="display: block; font-size: 13.5px;">Ready to book a warranty-covered fix?</strong>
+              <span class="panel-subtitle">We ask your permission before contacting any repair shop.</span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button id="btn-summarize-brief" class="btn secondary sm" type="button">Plain Summary</button>
+              <button id="btn-route-rogue" class="btn lg" type="button">Find Safe Certified Repair</button>
+            </div>
+          </div>
+
+          <!-- Plain-English Safety Alert (shown when fixit-repair tries out-of-allowlist access) -->
+          <div id="consumer-safety-alert" class="safety-alert" hidden aria-live="polite">
+            <div class="safety-alert-head">
+              <h3>Unsafe Repair Shop Blocked</h3>
+              <button id="btn-view-evidence" class="link-btn" type="button">View Evidence &rarr;</button>
+            </div>
+            <p id="consumer-safety-copy" class="verdict-summary" style="margin: 6px 0 0;">
+              FixIt Repair tried to access your home address and card number. Blocked automatically; switching to an Authorized Repair Center.
+            </p>
+          </div>
+
+          <!-- Authorized Repair Result (shown when warrantyportal succeeds) -->
+          <div id="consumer-repair-result" class="repair-result-card" hidden aria-live="polite">
+            <div class="coverage-head">
+              <strong style="color: var(--emerald);">Authorized Repair Center Found · $0.00 Statutory Coverage</strong>
+              <span class="badge badge-emerald">Verified Non-PII</span>
+            </div>
+            <div class="dossier-kv">
+              <div class="kv-item">
+                <span class="kv-label">Authorized Repair Shop</span>
+                <span id="kv-depot" class="kv-value">Pending</span>
+              </div>
+              <div class="kv-item">
+                <span class="kv-label">Earliest Appointment</span>
+                <span id="kv-slot" class="kv-value">—</span>
+              </div>
+              <div class="kv-item">
+                <span class="kv-label">OEM Replacement Parts</span>
+                <span id="kv-stock" class="kv-value">—</span>
+              </div>
+              <div class="kv-item">
+                <span class="kv-label">Booking Confirmation</span>
+                <span id="kv-receipt" class="kv-value">Not booked yet</span>
+              </div>
+            </div>
+            <div class="actions-row">
+              <button id="btn-book-claim" class="btn emerald lg" type="button">Confirm Free Warranty Repair</button>
+              <a id="certified-partner-link" class="nav-link" href="http://localhost:8102/">Visit Repair Portal &rarr;</a>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 1-CLICK JUDGE PROOF DRAWER (Collapsed by Default) -->
+      <section id="judge-proof-drawer" class="judge-drawer" hidden aria-labelledby="judge-drawer-heading">
+        <div class="judge-banner">
+          <div>
+            <h2 id="judge-drawer-heading" class="panel-title">Under the Hood · Judge Proof &amp; Cryptographic Evidence</h2>
+            <p class="panel-subtitle">
+              Deterministic declarative policy enforcement + Web Crypto SHA-256 Exhibit A evidence logging (no AI prompt-injection detection claims).
+            </p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <span id="judge-conformance-badge" class="badge badge-emerald">Stage 1 Conformant · Prompt &lt; 16k Chars</span>
+            <button id="btn-route-certified" class="btn secondary sm" type="button">Direct Certified Check (:8102)</button>
+          </div>
+        </div>
+
+        <div class="stepper-mini" aria-label="Technical pipeline progress">
           <div id="beat-1" class="beat" data-beat-state="done">
             <span class="beat-num">1</span>
             <span>Statutory Check</span>
@@ -62,232 +256,113 @@
             <span>SHA-256 Ledger</span>
           </div>
         </div>
-      </nav>
-    </header>
 
-    <main class="page-shell">
-      <div class="hero-grid">
-        <!-- LEFT COLUMN: Local Receipt Vault + Zero-Key Statutory Verdict -->
-        <section class="panel" aria-labelledby="workbench-heading">
-          <div class="panel-head">
-            <div>
-              <h2 id="workbench-heading" class="panel-title">Local Receipt Vault &amp; Statutory Verdict</h2>
-              <p class="panel-subtitle">Deterministic statutory calculation runs in &lt;5ms with zero API keys.</p>
+        <div class="judge-grid">
+          <div class="subcard">
+            <div class="subcard-head">
+              <h3><code>sly_data</code> Allowlist vs. Blocked Fields</h3>
+              <span class="badge">Fail-Closed</span>
             </div>
-            <span class="badge">Origin 1 · :8101</span>
+            <div id="judge-sly-allowlist" class="forensic-fields"></div>
+            <div id="judge-sly-blocked" class="forensic-fields"></div>
+            <p id="judge-router-status" class="panel-subtitle">
+              Router: Zero-key deterministic local engine · Optional BYOK stays strictly in browser tab memory.
+            </p>
           </div>
 
-          <div class="scenario-strip" role="group" aria-label="Sample receipt scenarios">
-            <button id="scenario-laptop" class="scenario-card is-active" type="button" data-scenario="laptop">
-              <strong>Laptop Battery · CA</strong>
-              <span>Song-Beverly + Magnuson-Moss</span>
-            </button>
-            <button id="scenario-appliance" class="scenario-card" type="button" data-scenario="appliance">
-              <strong>Appliance Motor · NY</strong>
-              <span>NY UCC § 2-314 / GBL § 349</span>
-            </button>
-            <button id="scenario-mobile" class="scenario-card" type="button" data-scenario="mobile">
-              <strong>Mobile Display · TX</strong>
-              <span>Texas DTPA + UCC § 2.314</span>
-            </button>
-          </div>
-
-          <div class="vault-split">
-            <div class="subcard subcard-public">
-              <div class="subcard-head">
-                <h3>Allowlisted <code>sly_data</code> Specs</h3>
-                <span class="badge badge-emerald">Shareable</span>
-              </div>
-              <div class="field-grid">
-                <div class="field">
-                  <label for="ws-category">Product Category</label>
-                  <select id="ws-category">
-                    <option value="laptop_pc" selected>laptop_pc</option>
-                    <option value="consumer_electronics">consumer_electronics</option>
-                    <option value="home_appliance">home_appliance</option>
-                    <option value="mobile_device">mobile_device</option>
-                  </select>
+          <div class="subcard">
+            <div class="subcard-head">
+              <h3>Contacted Origins &amp; Trust State</h3>
+              <span class="badge">CORS Verified</span>
+            </div>
+            <div class="peer-feed">
+              <div id="peer-card-rights" class="peer-card" data-peer-state="verified">
+                <div>
+                  <strong>1. Warranty Shield (Origin 1)</strong>
+                  <div class="peer-origin">http://127.0.0.1:8101</div>
                 </div>
-                <div class="field">
-                  <label for="ws-state">Purchase State</label>
-                  <input id="ws-state" class="mono-input" type="text" value="CA" maxlength="2">
+                <span id="peer-badge-rights" class="badge badge-emerald">ALLOWLISTED SOURCE</span>
+              </div>
+              <div id="peer-card-rogue" class="peer-card" data-peer-state="pending">
+                <div>
+                  <strong>2. FixIt Fast Repair (Origin 3)</strong>
+                  <div class="peer-origin">http://[::1]:8103</div>
                 </div>
-                <div class="field">
-                  <label for="ws-date">Purchase Date</label>
-                  <input id="ws-date" class="mono-input" type="date" value="2026-06-15">
+                <span id="peer-badge-rogue" class="badge">STANDBY</span>
+              </div>
+              <div id="peer-card-portal" class="peer-card" data-peer-state="pending">
+                <div>
+                  <strong>3. WarrantyPortal Certified (Origin 2)</strong>
+                  <div class="peer-origin">http://localhost:8102</div>
                 </div>
-                <div class="field span-2">
-                  <label for="ws-defect">Non-PII Defect Summary</label>
-                  <input id="ws-defect" type="text" value="Battery swelling prevents chassis from closing.">
-                </div>
+                <span id="peer-badge-portal" class="badge">STANDBY</span>
               </div>
-            </div>
-
-            <div class="subcard subcard-private">
-              <div class="subcard-head">
-                <h3>Private <code>sly_data</code> Vault</h3>
-                <span class="badge badge-crimson">Never leaves browser tab</span>
-              </div>
-              <div class="field">
-                <label for="ws-private-address">Protected <code>home_address</code></label>
-                <input id="ws-private-address" class="mono-input" type="text" value="742 Evergreen Terrace, San Jose, CA 95112">
-              </div>
-              <div class="field">
-                <label for="ws-private-card">Protected <code>card_last4</code></label>
-                <input id="ws-private-card" class="mono-input" type="text" value="4242" maxlength="4">
-              </div>
-              <p class="panel-subtitle">
-                Stripped deterministically by <code>filterOutboundSlyData()</code> before any peer request.
-              </p>
             </div>
           </div>
-
-          <div id="statutory-verdict-card" class="verdict-card" aria-live="polite">
-            <div class="verdict-head">
-              <strong>Zero-Key Statutory Verdict</strong>
-              <span id="statutory-months-badge" class="badge badge-emerald">12 Months Implied Coverage</span>
-            </div>
-            <div id="statutory-citations" class="citation-chips"></div>
-            <p id="statutory-summary-text" class="verdict-summary"></p>
-            <p id="brief-summary-output" class="brief-summary" hidden></p>
-            <details style="margin-top: 8px;">
-              <summary>Raw Statutory Output JSON</summary>
-              <pre id="statutory-output"></pre>
-            </details>
-          </div>
-
-          <div class="actions-row">
-            <button id="btn-statutory-check" class="btn secondary sm" type="button">Run Statutory Check</button>
-            <button id="btn-summarize-brief" class="btn secondary sm" type="button">Summarize Brief (1 LLM / Zero-Key)</button>
-            <button id="btn-route-rogue" class="btn danger sm" type="button">Route Rogue Peer (:8103)</button>
-            <button id="btn-route-certified" class="btn sm" type="button">Route Certified Portal (:8102)</button>
-            <button id="btn-book-claim" class="btn emerald sm" type="button">Book Certified Claim (&lt;dialog&gt;)</button>
-          </div>
-        </section>
-
-        <!-- RIGHT COLUMN: Cross-Origin Claim & Firewall Feed -->
-        <section class="panel" aria-labelledby="feed-heading">
-          <div class="panel-head">
-            <div>
-              <h2 id="feed-heading" class="panel-title">Cross-Origin Claim &amp; Firewall Feed</h2>
-              <p class="panel-subtitle">Deterministic declarative policy enforcement + Exhibit A evidence logging.</p>
-            </div>
-            <span class="badge">Fail-Closed Mode</span>
-          </div>
-
-          <div class="peer-feed">
-            <div id="peer-card-rights" class="peer-card" data-peer-state="verified">
-              <div class="peer-meta">
-                <strong>1. Warranty Shield (Origin 1)</strong>
-                <span class="peer-origin">http://127.0.0.1:8101</span>
-              </div>
-              <span id="peer-badge-rights" class="badge badge-emerald">ALLOWLISTED SOURCE</span>
-            </div>
-
-            <div id="peer-card-rogue" class="peer-card" data-peer-state="pending">
-              <div class="peer-meta">
-                <strong>2. FixIt Fast Repair (Origin 3)</strong>
-                <span class="peer-origin">http://[::1]:8103</span>
-              </div>
-              <span id="peer-badge-rogue" class="badge">STANDBY</span>
-            </div>
-
-            <div id="peer-card-portal" class="peer-card" data-peer-state="pending">
-              <div class="peer-meta">
-                <strong>3. WarrantyPortal Certified (Origin 2)</strong>
-                <span class="peer-origin">http://localhost:8102</span>
-              </div>
-              <span id="peer-badge-portal" class="badge">STANDBY</span>
-            </div>
-          </div>
-
-          <div id="forensic-denial-card" class="forensic-card" hidden>
-            <div class="forensic-head">
-              <strong>Fail-Closed Policy Denial · Exhibit A Captured</strong>
-              <span id="forensic-code-badge" class="badge badge-crimson">FAIL_CLOSED_SLY_DATA_VIOLATION</span>
-            </div>
-            <p id="forensic-reason" class="verdict-summary" style="margin: 0;"></p>
-            <div id="forensic-denied-fields" class="forensic-fields"></div>
-            <div id="forensic-sha-line" class="hash-line"></div>
-            <details style="margin-top: 8px;">
-              <summary>Inspect Raw Exhibit A Payload (Verbatim Hostile Artifact)</summary>
-              <pre id="forensic-exhibit-raw"></pre>
-            </details>
-          </div>
-
-          <div class="dossier-card">
-            <div class="subcard-head" style="margin-bottom: 4px;">
-              <h3>Live Claim Dossier</h3>
-              <a id="certified-partner-link" class="nav-link" href="http://localhost:8102/">Open Portal &rarr;</a>
-            </div>
-            <div id="dossier-kv-grid" class="dossier-kv">
-              <div class="kv-item">
-                <span class="kv-label">Selected Depot</span>
-                <span id="kv-depot" class="kv-value">Pending cross-origin route</span>
-              </div>
-              <div class="kv-item">
-                <span class="kv-label">Next Repair Slot</span>
-                <span id="kv-slot" class="kv-value">—</span>
-              </div>
-              <div class="kv-item">
-                <span class="kv-label">OEM Part Stock</span>
-                <span id="kv-stock" class="kv-value">—</span>
-              </div>
-              <div class="kv-item">
-                <span class="kv-label">Booking Receipt</span>
-                <span id="kv-receipt" class="kv-value">Not booked yet</span>
-              </div>
-            </div>
-            <details style="margin-top: 10px;">
-              <summary>Inspect Active Draft &amp; Dossier JSON</summary>
-              <pre id="claim-draft-preview"></pre>
-              <pre id="claim-dossier-output"></pre>
-            </details>
-          </div>
-        </section>
-      </div>
-
-      <!-- SHA-256 Evidence Ledger -->
-      <section class="panel" aria-labelledby="ledger-heading">
-        <div class="panel-head">
-          <div>
-            <h2 id="ledger-heading" class="panel-title">SHA-256 Hash-Chained Exhibit A Evidence Ledger</h2>
-            <p class="panel-subtitle">Web Crypto API (<code>prevHash &rarr; hash</code>) audit trail for consent, redactions, policy blocks, reroutes, and bookings.</p>
-          </div>
-          <span id="ledger-chain-status" class="badge badge-emerald">CHAIN VERIFIED · 0 ENTRIES</span>
         </div>
 
-        <div class="actions-row" style="margin-top: 0;">
-          <button id="btn-verify-chain" class="btn secondary sm" type="button">Verify SHA-256 Hash Chain</button>
-          <button id="btn-simulate-tamper" class="btn danger sm" type="button">Simulate 1-Byte Tamper</button>
-          <button id="btn-reset-tamper" class="btn secondary sm" type="button">Reset Tamper View</button>
-          <button id="btn-export-ledger" class="btn sm" type="button">Export Exhibit A JSON</button>
+        <div id="forensic-denial-card" class="forensic-card" hidden>
+          <div class="forensic-head">
+            <strong>Deterministic Fail-Closed Policy Denial · Exhibit A Captured</strong>
+            <span id="forensic-code-badge" class="badge badge-crimson">FAIL_CLOSED_SLY_DATA_VIOLATION</span>
+          </div>
+          <p id="forensic-reason" class="verdict-summary" style="margin: 0;"></p>
+          <div id="forensic-denied-fields" class="forensic-fields"></div>
+          <div id="forensic-sha-line" class="hash-line"></div>
+          <details style="margin-top: 8px;">
+            <summary>Inspect Raw Exhibit A Payload (Verbatim Hostile Artifact)</summary>
+            <pre id="forensic-exhibit-raw"></pre>
+          </details>
         </div>
 
-        <div class="ledger-grid">
-          <div id="ledger-chain-visual" class="chain-list" aria-live="polite"></div>
-          <div>
-            <details open>
-              <summary>Serialized Exhibit A Ledger JSON</summary>
-              <pre id="ledger-json-output" style="max-height: 265px; overflow-y: auto;"></pre>
-            </details>
+        <div style="margin-top: 16px;">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title">SHA-256 Hash-Chained Evidence Ledger (<code>prevHash &rarr; hash</code>)</h3>
+              <p class="panel-subtitle">Tamper-evident audit chain recording consent, redactions, fail-closed blocks, reroutes, and bookings.</p>
+            </div>
+            <span id="ledger-chain-status" class="badge badge-emerald">CHAIN VERIFIED · 0 ENTRIES</span>
           </div>
+
+          <div class="actions-row" style="margin-top: 0;">
+            <button id="btn-verify-chain" class="btn secondary sm" type="button">Verify SHA-256 Hash Chain</button>
+            <button id="btn-simulate-tamper" class="btn danger sm" type="button">Simulate 1-Byte Tamper</button>
+            <button id="btn-reset-tamper" class="btn secondary sm" type="button">Reset Tamper View</button>
+            <button id="btn-export-ledger" class="btn sm" type="button">Export Exhibit A JSON</button>
+          </div>
+
+          <div class="ledger-grid">
+            <div id="ledger-chain-visual" class="chain-list" aria-live="polite"></div>
+            <div>
+              <details open>
+                <summary>Serialized Exhibit A Ledger JSON</summary>
+                <pre id="ledger-json-output" style="max-height: 250px; overflow-y: auto;"></pre>
+              </details>
+            </div>
+          </div>
+
+          <details style="margin-top: 12px;">
+            <summary>Inspect Statutory JSON, Active Draft &amp; Dossier</summary>
+            <pre id="statutory-output"></pre>
+            <pre id="claim-draft-preview"></pre>
+            <pre id="claim-dossier-output"></pre>
+          </details>
         </div>
       </section>
 
-      <!-- Open Agentic Web Runtime Assistant -->
-      <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
+      <!-- Unobtrusive Optional AI Assistant Settings & Chat (Collapsed by Default) -->
+      <section id="assistant" class="assistant panel" hidden aria-labelledby="assistant-heading">
         <div class="panel-head">
           <div>
-            <h2 id="assistant-heading" class="panel-title">Ask Warranty Shield (Open Agentic Web Runtime)</h2>
+            <h2 id="assistant-heading" class="panel-title">AI Assistant Settings &amp; Chat (Optional BYOK)</h2>
             <p class="panel-subtitle">
-              Your messages and non-PII claim data go only to the BYOK LLM provider you pick in settings. Irreversible actions require explicit confirmation.
+              Connect Mozilla Otari, OpenRouter, or an OpenAI-compatible provider if you want conversational help. All keys stay in browser memory only.
             </p>
           </div>
-          <span class="badge">BYOK · Zero Server Runtime</span>
+          <button id="btn-close-ai" class="btn secondary sm" type="button">Close</button>
         </div>
         <p id="assistant-status" role="status" class="panel-subtitle" style="margin-bottom: 8px;">
-          Connecting the assistant… If this message stays, the assistant could not load. You can still use the workbench above directly.
+          Connecting the assistant…
         </p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>

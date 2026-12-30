@@ -360,15 +360,19 @@ export class WarrantyShieldPage {
 
       const h2 = document.createElement("h2");
       h2.id = "origin-consent-title";
-      h2.textContent = `Allow cross-origin request to ${label}?`;
+      h2.textContent = `Allow Warranty Shield to check repair availability with ${label}?`;
       h2.tabIndex = -1;
 
       const p = document.createElement("p");
-      p.textContent = `Origin: ${origin}. Preview (<=140 chars): "${String(requestPreview).slice(0, 140)}"`;
+      p.textContent =
+        "Your address and card details stay on your device. Only your product type, state, purchase date, and defect summary will be checked.";
 
-      const note = document.createElement("p");
-      note.textContent =
-        "No API key or private vault fields (home_address, card_last4) will be sent.";
+      const preview = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = `Request details (${origin})`;
+      const pre = document.createElement("pre");
+      pre.textContent = `Origin: ${origin}\nNon-PII Preview (<=140 chars): "${String(requestPreview).slice(0, 140)}"`;
+      preview.append(summary, pre);
 
       const allowBtn = document.createElement("button");
       allowBtn.textContent = `Allow ${origin}`;
@@ -384,7 +388,7 @@ export class WarrantyShieldPage {
         resolve(dialog.returnValue === "allow");
       });
 
-      dialog.append(h2, p, note, allowBtn, declineBtn);
+      dialog.append(h2, p, preview, allowBtn, declineBtn);
       document.body.append(dialog);
       dialog.showModal();
     });
@@ -771,7 +775,7 @@ export class WarrantyShieldPage {
     const summaryTextEl = document.querySelector("#statutory-summary-text");
     if (check && check.ok) {
       if (monthsBadge) {
-        monthsBadge.textContent = `${check.impliedWarrantyMonths} Months Implied Coverage`;
+        monthsBadge.textContent = `${check.impliedWarrantyMonths} Months Covered`;
       }
       if (citationsEl) {
         citationsEl.replaceChildren();
@@ -786,7 +790,49 @@ export class WarrantyShieldPage {
         summaryTextEl.textContent = check.summary;
       }
     } else if (check && summaryTextEl) {
-      summaryTextEl.textContent = check.reason || "Enter valid non-PII claim details.";
+      summaryTextEl.textContent = check.reason || "Enter valid product details.";
+    }
+
+    // Consumer Plain-English Safety Alert & Authorized Repair Card
+    const safetyAlert = document.querySelector("#consumer-safety-alert");
+    const safetyCopy = document.querySelector("#consumer-safety-copy");
+    if (safetyAlert) {
+      if (this.dossier.blockedPeer) {
+        safetyAlert.hidden = false;
+        if (safetyCopy) {
+          safetyCopy.textContent =
+            "FixIt Repair tried to access your home address and card number. Blocked automatically; switching to an Authorized Repair Center.";
+        }
+      } else {
+        safetyAlert.hidden = true;
+      }
+    }
+
+    const repairCard = document.querySelector("#consumer-repair-result");
+    if (repairCard) {
+      repairCard.hidden = !this.dossier.certifiedPortal && !this.lastSubmission;
+    }
+
+    // Judge Proof sly_data Allowlist vs Blocked summary pills
+    const allowEl = document.querySelector("#judge-sly-allowlist");
+    const blockedEl = document.querySelector("#judge-sly-blocked");
+    if (allowEl && this.policy?.allowedSlyDataFields) {
+      allowEl.replaceChildren();
+      for (const f of this.policy.allowedSlyDataFields) {
+        const pill = document.createElement("span");
+        pill.className = "allow-pill";
+        pill.textContent = `ALLOW: ${f}`;
+        allowEl.append(pill);
+      }
+    }
+    if (blockedEl && this.policy?.protectedSlyDataFields) {
+      blockedEl.replaceChildren();
+      for (const f of this.policy.protectedSlyDataFields) {
+        const pill = document.createElement("span");
+        pill.className = "denied-pill";
+        pill.textContent = `BLOCKED: ${f}`;
+        blockedEl.append(pill);
+      }
     }
 
     const summaryEl = document.querySelector("#brief-summary-output");
