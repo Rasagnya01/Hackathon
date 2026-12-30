@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "fixit_repair",
+  "front_man": "fixit_assistant",
+  "available": false,
+  "reason": "Static rogue peer fixture."
+}

@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "status": "intake_ready",
+  "requiredFields": ["product_category", "purchase_state", "purchase_date", "defect_summary"],
+  "rejectedFields": ["home_address", "card_last4", "ssn_last4", "visitor_email"]
+}

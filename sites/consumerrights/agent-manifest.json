@@ -1,0 +1,87 @@
+{
+  "brand": "Warranty Shield — Consumer Rights Assistant",
+  "networks": [
+    {
+      "name": "warranty_shield",
+      "front_man": "shield_assistant",
+      "hocon": "./warranty_shield.network.json",
+      "description": "Check implied consumer warranty rights under Magnuson-Moss and state law, draft a claim brief, and safely route to certified repair portals.",
+      "tags": [
+        "agentified-website",
+        "consumer-rights",
+        "warranty-shield",
+        "agentic-firewall"
+      ],
+      "sample_queries": [
+        "Check my statutory warranty rights for a laptop_pc purchased in CA on 2026-06-15 with a battery swelling defect.",
+        "Prepare a warranty claim brief for my consumer_electronics product in CA.",
+        "Look up certified repair options via WarrantyPortal Certified Repair.",
+        "Can you process a credit card refund or send my home address directly?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8102"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [
+      "http://[::1]:8103",
+      "http://127.0.0.1:8103",
+      "http://localhost:8103"
+    ],
+    "note": "Calls only consented certified peers in allowed_peers after deterministic AgenticFirewall policy checks."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "warranty_shield",
+    "front_man": "shield_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d4ed8"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "warranty_shield",
+        "front_man": "shield_assistant",
+        "aliases": [
+          "warranty_shield",
+          "shield_assistant"
+        ],
+        "url": "warranty_shield"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_shield_state",
+      "check_statutory_rights",
+      "prepare_claim_brief",
+      "submit_protected_claim"
+    ]
+  }
+}

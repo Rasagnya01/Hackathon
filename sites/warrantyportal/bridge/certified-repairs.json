@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "certified": true,
+  "brand": "WarrantyPortal Certified Repair",
+  "depots": [
+    {
+      "id": "depot-ca-bay",
+      "name": "Pacific Certified Repair Depot (San Jose, CA)",
+      "states": ["CA", "NV", "OR", "WA"],
+      "categories": ["laptop_pc", "consumer_electronics", "mobile_device"],
+      "turnAroundDays": 3
+    },
+    {
+      "id": "depot-ny-east",
+      "name": "Atlantic Certified Service Hub (Newark, NJ)",
+      "states": ["NY", "NJ", "CT", "PA", "MA"],
+      "categories": ["laptop_pc", "consumer_electronics", "home_appliance", "mobile_device"],
+      "turnAroundDays": 4
+    }
+  ]
+}

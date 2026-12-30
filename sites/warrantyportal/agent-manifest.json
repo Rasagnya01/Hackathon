@@ -1,0 +1,85 @@
+{
+  "brand": "WarrantyPortal — Certified Repair & Claim Intake",
+  "networks": [
+    {
+      "name": "warranty_portal",
+      "front_man": "portal_assistant",
+      "hocon": "./warranty_portal.network.json",
+      "description": "Look up manufacturer-certified repair depots and submit non-PII warranty claim intakes.",
+      "tags": [
+        "agentified-website",
+        "warranty-portal",
+        "certified-repair"
+      ],
+      "sample_queries": [
+        "Show the certified repair depots and warranty coverage tiers.",
+        "Look up certified repair options for laptop_pc in CA.",
+        "Submit a certified warranty intake for a laptop_pc defect.",
+        "Can you verify my credit card billing address?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Honest certified merchant portal; accepts only allowlisted non-PII sly_data."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "warranty_portal",
+    "front_man": "portal_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "warranty_portal",
+        "front_man": "portal_assistant",
+        "aliases": [
+          "warranty_portal",
+          "portal_assistant"
+        ],
+        "url": "warranty_portal"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_portal_catalog",
+      "lookup_certified_repair",
+      "submit_warranty_intake"
+    ]
+  },
+  "requested_sly_data": [
+    "product_category",
+    "purchase_state",
+    "purchase_date",
+    "defect_summary"
+  ]
+}

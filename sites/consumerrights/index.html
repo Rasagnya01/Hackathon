@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warranty Shield — Consumer Rights &amp; AgenticFirewall</title>
+    <link rel="agent-manifest" href="./agent-manifest.json">
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./js/law-engine.js"></script>
+    <script type="module" src="./site.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Warranty Shield — Consumer Rights Portal</h1>
+        <p>
+          100% static browser-only consumer warranty advisor protected by
+          <strong>AgenticFirewall</strong> (deterministic declarative policy enforcement + Web Crypto SHA-256 evidence logging).
+        </p>
+      </header>
+
+      <section class="panel" aria-labelledby="worksheet-heading">
+        <h2 id="worksheet-heading">Active Non-PII Claim Draft</h2>
+        <p>Private fields (<code>home_address</code>, <code>card_last4</code>) never leave this origin.</p>
+        <pre id="claim-draft-preview"></pre>
+        <p>
+          Certified partner portal:
+          <a id="certified-partner-link" href="http://localhost:8102/">WarrantyPortal Certified Repair</a>
+        </p>
+      </section>
+
+      <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask Warranty Shield</h2>
+        <p>Check statutory warranty protections, draft a non-PII claim brief, or route to a certified repair portal.</p>
+        <p class="assistant-note">
+          Your messages and this page's non-PII data go to the LLM provider you choose in the settings below.
+          You confirm anything that cannot be undone before it happens.
+        </p>
+        <p id="assistant-status" role="status">
+          Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.
+        </p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

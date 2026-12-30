@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "warranty_shield",
+      "front_man": "shield_assistant",
+      "aliases": [
+        "warranty_shield",
+        "shield_assistant"
+      ],
+      "url": "warranty_shield"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

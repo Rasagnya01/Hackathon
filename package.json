@@ -1,0 +1,26 @@
+{
+  "name": "warranty-shield-agentic-firewall",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Warranty Shield x AgenticFirewall (Hybrid H-1) — 100% static browser-only open agentic web monorepo for the Cognizant Open Agentic Web Challenge.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "setup:ref": "node scripts/setup-ref.mjs",
+    "dev": "node scripts/dev-all.mjs",
+    "build:networks": "node scripts/build-networks.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "conformance:check": "node scripts/conformance-check.mjs"
+  },
+  "keywords": [
+    "open-agentic-web",
+    "neuro-san",
+    "agentic-firewall",
+    "warranty-shield",
+    "byok",
+    "static-web"
+  ],
+  "license": "Apache-2.0"
+}

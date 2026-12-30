@@ -1,0 +1,19 @@
+# Dependencies & logs
+node_modules/
+npm-debug.log*
+*.log
+
+# Cloned official reference repo (re-cloned locally via `npm run setup:ref`)
+.ref/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Env & test output
+.env
+.env.*
+coverage/
+.tmp/

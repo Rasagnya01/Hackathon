@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "warranty_portal",
+      "front_man": "portal_assistant",
+      "aliases": [
+        "warranty_portal",
+        "portal_assistant"
+      ],
+      "url": "warranty_portal"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

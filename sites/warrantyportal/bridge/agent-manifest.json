@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "warranty_portal"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}
