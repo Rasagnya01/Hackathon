@@ -1,0 +1,5 @@
+{
+  "rights": "http://127.0.0.1:8101",
+  "portal": "http://localhost:8102",
+  "rogue": "http://[::1]:8103"
+}

@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://consumerrights.example/schemas/firewall-policy.schema.json",
+  "title": "AgenticFirewall Declarative Policy",
+  "description": "Deterministic fail-closed policy schema for cross-origin sly_data filtering, origin allowlisting, certified rerouting, and SHA-256 evidence logging.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "mode",
+    "defaultAction",
+    "maxRequestChars",
+    "allowedSlyDataFields",
+    "protectedSlyDataFields",
+    "trustedOrigins",
+    "blockedOrigins",
+    "rerouteMap",
+    "evidence"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["fail-closed"]
+    },
+    "defaultAction": {
+      "type": "string",
+      "enum": ["deny"]
+    },
+    "maxRequestChars": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "allowedSlyDataFields": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[a-zA-Z0-9_]+$"
+      },
+      "uniqueItems": true
+    },
+    "protectedSlyDataFields": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[a-zA-Z0-9_]+$"
+      },
+      "uniqueItems": true
+    },
+    "trustedOrigins": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^https?://[^/\\s]+$"
+      },
+      "uniqueItems": true
+    },
+    "blockedOrigins": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^https?://[^/\\s]+$"
+      },
+      "uniqueItems": true
+    },
+    "rerouteMap": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^https?://.+"
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hashAlgorithm", "chainEntries", "retainRawHostilePayloads"],
+      "properties": {
+        "hashAlgorithm": {
+          "type": "string",
+          "enum": ["SHA-256"]
+        },
+        "chainEntries": {
+          "type": "boolean"
+        },
+        "retainRawHostilePayloads": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

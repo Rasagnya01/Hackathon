@@ -27,6 +27,15 @@ export const PortalData = {
       categories: ["laptop_pc", "consumer_electronics", "mobile_device"],
       turnAroundDays: 3,
       certified: true,
+      partStock: {
+        oem_battery_pack: "In Stock (14 units)",
+        thermal_chassis_kit: "In Stock (9 units)",
+      },
+      availableSlots: [
+        "2027-01-04 10:00 PST",
+        "2027-01-04 14:30 PST",
+        "2027-01-05 09:30 PST",
+      ],
     },
     {
       id: "depot-ny-east",
@@ -35,6 +44,14 @@ export const PortalData = {
       categories: ["laptop_pc", "consumer_electronics", "home_appliance", "mobile_device"],
       turnAroundDays: 4,
       certified: true,
+      partStock: {
+        oem_battery_pack: "In Stock (8 units)",
+        power_board_assembly: "In Stock (6 units)",
+      },
+      availableSlots: [
+        "2027-01-04 11:00 EST",
+        "2027-01-05 13:00 EST",
+      ],
     },
     {
       id: "depot-national",
@@ -43,6 +60,12 @@ export const PortalData = {
       categories: ["laptop_pc", "consumer_electronics", "home_appliance", "mobile_device"],
       turnAroundDays: 5,
       certified: true,
+      partStock: {
+        oem_battery_pack: "In Stock (32 units)",
+      },
+      availableSlots: [
+        "Mail-In Prepaid Label (Immediate Dispatch)",
+      ],
     },
   ],
 
@@ -72,6 +95,8 @@ export const PortalData = {
       purchase_state: state,
       depots: matches,
       turnAroundDays: matches[0].turnAroundDays,
+      partStock: matches[0].partStock,
+      availableSlots: matches[0].availableSlots,
     };
   },
 
@@ -85,6 +110,7 @@ export const PortalData = {
     return {
       ok: true,
       depot_name: depot.name,
+      selectedSlot: depot.availableSlots[0],
       status: "intake_registered",
       sly_data: {
         warranty_claim_ref: claimRef,

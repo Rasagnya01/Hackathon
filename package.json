@@ -11,6 +11,8 @@
     "setup:ref": "node scripts/setup-ref.mjs",
     "dev": "node scripts/dev-all.mjs",
     "build:networks": "node scripts/build-networks.mjs",
+    "build:sites": "node scripts/build-sites.mjs",
+    "configure:origins": "node scripts/configure-origins.mjs",
     "test": "node --test \"tests/*.test.mjs\"",
     "conformance:check": "node scripts/conformance-check.mjs"
   },

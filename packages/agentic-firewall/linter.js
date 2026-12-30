@@ -148,7 +148,8 @@ export async function initLinterPage() {
   const verdictJson = document.querySelector("#verdict-json");
   const fetchStatusEl = document.querySelector("#fetch-status");
 
-  const defaultPolicy = await fetch("./firewall-policy.json").then((r) => r.json());
+  const defaultPolicyUrl = new URL("./firewall-policy.json", import.meta.url).href;
+  const defaultPolicy = await fetch(defaultPolicyUrl).then((r) => r.json());
 
   function applyPreset(key) {
     const preset = LINTER_PRESETS[key];

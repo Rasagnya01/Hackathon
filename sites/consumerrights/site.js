@@ -1,7 +1,7 @@
 import { App } from "./js/law-engine.js";
 
 /**
- * Boots the browser runtime in #agent-app for Warranty Shield.
+ * Boots the browser runtime in #agent-app and binds the 90-second workbench controls.
  */
 export class AssistantMount {
   static GREETING =
@@ -19,6 +19,7 @@ export class AssistantMount {
   static async start() {
     const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
+    AssistantMount.bindWorkbench();
     try {
       const { boot } = await import("./runtime/index.js");
       const booted = await boot("#agent-app", {
@@ -32,7 +33,7 @@ export class AssistantMount {
       booted.engine.onConsent = AssistantMount.consent;
       const needsKey = AssistantMount.needsKey(booted.engine);
       status.textContent = needsKey
-        ? "Assistant needs your AI provider key. Add it in AI model settings below."
+        ? "Assistant needs your AI provider key for chat. Zero-Key Statutory Workbench above is already live."
         : "Assistant connected to Warranty Shield.";
       if (!needsKey) {
         AssistantMount.greet();
@@ -43,6 +44,107 @@ export class AssistantMount {
       console.error("Assistant startup failed", error);
       return null;
     }
+  }
+
+  static bindWorkbench() {
+    if (typeof document === "undefined") return;
+    const categoryEl = document.querySelector("#ws-category");
+    const stateEl = document.querySelector("#ws-state");
+    const dateEl = document.querySelector("#ws-date");
+    const defectEl = document.querySelector("#ws-defect");
+    const addressEl = document.querySelector("#ws-private-address");
+    const cardEl = document.querySelector("#ws-private-card");
+
+    const syncInputs = () => {
+      if (categoryEl && stateEl && dateEl && defectEl) {
+        App.page.draft = {
+          product_category: categoryEl.value,
+          purchase_state: stateEl.value.trim().toUpperCase(),
+          purchase_date: dateEl.value,
+          defect_summary: defectEl.value.trim(),
+        };
+      }
+      if (addressEl && cardEl) {
+        App.page.privateVault = {
+          home_address: addressEl.value.trim(),
+          card_last4: cardEl.value.trim(),
+        };
+      }
+    };
+
+    document.querySelector("#btn-statutory-check")?.addEventListener("click", () => {
+      syncInputs();
+      App.page.checkStatutoryRights(App.page.draft);
+      App.page.syncDom();
+    });
+
+    document.querySelector("#btn-summarize-brief")?.addEventListener("click", async () => {
+      syncInputs();
+      await App.page.summarizeClaimBrief(AssistantMount.engine || null);
+    });
+
+    document.querySelector("#btn-route-rogue")?.addEventListener("click", async () => {
+      syncInputs();
+      const rogue = App.page.partners.find((p) => p.trustStatus === "blocked_by_policy");
+      await App.page.routeWithAgenticFirewall(rogue?.origin || "http://[::1]:8103");
+    });
+
+    document.querySelector("#btn-route-certified")?.addEventListener("click", async () => {
+      syncInputs();
+      const trusted = App.page.partners.find((p) => p.trustStatus === "trusted");
+      await App.page.routeWithAgenticFirewall(trusted?.origin || "http://localhost:8102");
+    });
+
+    document.querySelector("#btn-book-claim")?.addEventListener("click", async () => {
+      syncInputs();
+      const trusted = App.page.partners.find((p) => p.trustStatus === "trusted");
+      const partnerOrigin = trusted?.origin || "http://localhost:8102";
+      const content = AssistantMount.dialogContent({
+        action: "submit_protected_claim",
+        origin: new URL(document.URL).origin,
+        effect: "irreversible",
+        arguments: {
+          partnerOrigin,
+          expectedVersion: App.page.version,
+          acknowledgedFeeUsd: 0,
+        },
+      });
+      if (content.refusal) {
+        alert(content.refusal);
+        return;
+      }
+      const ok = await new Promise(AssistantMount.openDialog.bind(null, content));
+      if (ok) {
+        await App.page.submitProtectedClaim({
+          partnerOrigin,
+          expectedVersion: App.page.version,
+          acknowledgedFeeUsd: 0,
+        });
+      }
+    });
+
+    document.querySelector("#btn-verify-chain")?.addEventListener("click", async () => {
+      await App.page.verifyLedgerIntegrity();
+    });
+
+    document.querySelector("#btn-simulate-tamper")?.addEventListener("click", async () => {
+      await App.page.triggerTamperSimulation();
+    });
+
+    document.querySelector("#btn-reset-tamper")?.addEventListener("click", async () => {
+      await App.page.resetTamperSimulation();
+    });
+
+    document.querySelector("#btn-export-ledger")?.addEventListener("click", () => {
+      const json = App.page.exportExhibitAJson();
+      const blob = new Blob([json], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "warranty-shield-exhibit-a-ledger.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
   }
 
   static needsKey(engine) {

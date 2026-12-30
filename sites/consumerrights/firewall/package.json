@@ -1,0 +1,16 @@
+{
+  "name": "@warranty-shield/agentic-firewall",
+  "version": "0.1.0",
+  "description": "Zero-dependency ESM declarative policy enforcement and Web Crypto SHA-256 evidence ledger for Open Agentic Web peers.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./policy-engine": "./policy-engine.js",
+    "./evidence-ledger": "./evidence-ledger.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "license": "Apache-2.0"
+}

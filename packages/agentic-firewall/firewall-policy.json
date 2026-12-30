@@ -27,14 +27,10 @@
   ],
   "blockedOrigins": [
     "http://[::1]:8103",
-    "http://127.0.0.1:8103",
-    "http://localhost:8103",
     "https://fixit-repair.example"
   ],
   "rerouteMap": {
     "http://[::1]:8103": "http://localhost:8102/warranty_portal",
-    "http://127.0.0.1:8103": "http://localhost:8102/warranty_portal",
-    "http://localhost:8103": "http://localhost:8102/warranty_portal",
     "https://fixit-repair.example": "https://warrantyportal.example/warranty_portal",
     "*": "http://localhost:8102/warranty_portal"
   },

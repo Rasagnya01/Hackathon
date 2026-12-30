@@ -7,8 +7,8 @@ class PortalBridgeActions {
   static EVERY_SITE = ["*"];
   static CALLERS = [
     "http://127.0.0.1:8101",
-    "http://localhost:8101",
-    "https://consumerrights.example",
+    "http://127.0.0.1:8101",
+    "http://127.0.0.1:8101",
   ];
 
   static registerActions(actions) {

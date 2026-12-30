@@ -8,14 +8,44 @@
       "name": "Pacific Certified Repair Depot (San Jose, CA)",
       "states": ["CA", "NV", "OR", "WA"],
       "categories": ["laptop_pc", "consumer_electronics", "mobile_device"],
-      "turnAroundDays": 3
+      "turnAroundDays": 3,
+      "partStock": {
+        "oem_battery_pack": "In Stock (14 units)",
+        "thermal_chassis_kit": "In Stock (9 units)"
+      },
+      "availableSlots": [
+        "2027-01-04 10:00 PST",
+        "2027-01-04 14:30 PST",
+        "2027-01-05 09:30 PST"
+      ]
     },
     {
       "id": "depot-ny-east",
       "name": "Atlantic Certified Service Hub (Newark, NJ)",
       "states": ["NY", "NJ", "CT", "PA", "MA"],
       "categories": ["laptop_pc", "consumer_electronics", "home_appliance", "mobile_device"],
-      "turnAroundDays": 4
+      "turnAroundDays": 4,
+      "partStock": {
+        "oem_battery_pack": "In Stock (8 units)",
+        "power_board_assembly": "In Stock (6 units)"
+      },
+      "availableSlots": [
+        "2027-01-04 11:00 EST",
+        "2027-01-05 13:00 EST"
+      ]
+    },
+    {
+      "id": "depot-national",
+      "name": "National Mail-In Certified Depot",
+      "states": ["*"],
+      "categories": ["laptop_pc", "consumer_electronics", "home_appliance", "mobile_device"],
+      "turnAroundDays": 5,
+      "partStock": {
+        "oem_battery_pack": "In Stock (32 units)"
+      },
+      "availableSlots": [
+        "Mail-In Prepaid Label (Immediate Dispatch)"
+      ]
     }
   ]
 }

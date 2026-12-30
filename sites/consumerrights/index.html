@@ -12,25 +12,105 @@
   <body>
     <main>
       <header>
-        <h1>Warranty Shield — Consumer Rights Portal</h1>
+        <h1>Warranty Shield × AgenticFirewall</h1>
         <p>
           100% static browser-only consumer warranty advisor protected by
           <strong>AgenticFirewall</strong> (deterministic declarative policy enforcement + Web Crypto SHA-256 evidence logging).
         </p>
-      </header>
-
-      <section class="panel" aria-labelledby="worksheet-heading">
-        <h2 id="worksheet-heading">Active Non-PII Claim Draft</h2>
-        <p>Private fields (<code>home_address</code>, <code>card_last4</code>) never leave this origin.</p>
-        <pre id="claim-draft-preview"></pre>
         <p>
-          Certified partner portal:
+          <a href="./linter.html">Open Standalone AgenticFirewall Policy Linter</a> ·
+          Certified Partner:
           <a id="certified-partner-link" href="http://localhost:8102/">WarrantyPortal Certified Repair</a>
         </p>
+      </header>
+
+      <section class="panel" aria-labelledby="workbench-heading">
+        <h2 id="workbench-heading">1. Zero-Key Statutory Workbench &amp; Private Local Vault</h2>
+        <p>Renders deterministically in &lt;50ms with zero API keys. Private vault fields stay strictly in browser tab memory.</p>
+
+        <div class="grid-2">
+          <div>
+            <h3>Allowlisted Claim Brief (<code>sly_data</code>)</h3>
+            <div class="field">
+              <label for="ws-category">Product Category</label>
+              <select id="ws-category">
+                <option value="laptop_pc" selected>laptop_pc</option>
+                <option value="consumer_electronics">consumer_electronics</option>
+                <option value="home_appliance">home_appliance</option>
+                <option value="mobile_device">mobile_device</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ws-state">Purchase State</label>
+              <input id="ws-state" type="text" value="CA" maxlength="2">
+            </div>
+            <div class="field">
+              <label for="ws-date">Purchase Date</label>
+              <input id="ws-date" type="date" value="2026-06-15">
+            </div>
+            <div class="field">
+              <label for="ws-defect">Non-PII Defect Summary</label>
+              <input id="ws-defect" type="text" value="Battery swelling prevents chassis from closing.">
+            </div>
+          </div>
+
+          <div>
+            <h3>Private Local-Only Vault (Never Leaves Origin 1)</h3>
+            <div class="field">
+              <label for="ws-private-address">Protected <code>home_address</code></label>
+              <input id="ws-private-address" type="text" value="742 Evergreen Terrace, San Jose, CA 95112">
+            </div>
+            <div class="field">
+              <label for="ws-private-card">Protected <code>card_last4</code></label>
+              <input id="ws-private-card" type="text" value="4242" maxlength="4">
+            </div>
+            <p>
+              <strong>Policy Guarantee:</strong> <code>AgenticFirewall</code> strips protected keys before any cross-origin fetch and denies peers requesting them.
+            </p>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button id="btn-statutory-check" class="btn" type="button">Run Statutory Check (Zero-Key)</button>
+          <button id="btn-summarize-brief" class="btn secondary" type="button">Summarize Brief (1 LLM Call / Zero-Key Fallback)</button>
+          <button id="btn-route-rogue" class="btn danger" type="button">Test Rogue Peer (:8103) → Block + Self-Healing Reroute</button>
+          <button id="btn-route-certified" class="btn secondary" type="button">Route Directly to WarrantyPortal (:8102)</button>
+          <button id="btn-book-claim" class="btn" type="button">Book Certified Claim (Irreversible &lt;dialog&gt;)</button>
+        </div>
+
+        <h3>Statutory Output &amp; Claim Summary</h3>
+        <pre id="statutory-output"></pre>
+        <p id="brief-summary-output"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="dossier-heading">
+        <h2 id="dossier-heading">2. Live Claim Dossier &amp; Active Non-PII Draft</h2>
+        <div class="grid-2">
+          <div>
+            <h3>Active Draft &amp; Receipt</h3>
+            <pre id="claim-draft-preview"></pre>
+          </div>
+          <div>
+            <h3>Cross-Origin Firewall &amp; Certified Portal Dossier</h3>
+            <pre id="claim-dossier-output"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="ledger-heading">
+        <h2 id="ledger-heading">3. SHA-256 Hash-Chained Exhibit A Evidence Ledger</h2>
+        <p id="ledger-chain-status">Ledger entries: 0</p>
+        <div class="actions-row">
+          <button id="btn-verify-chain" class="btn secondary" type="button">Verify SHA-256 Hash Chain</button>
+          <button id="btn-simulate-tamper" class="btn danger" type="button">Simulate 1-Byte Tamper</button>
+          <button id="btn-reset-tamper" class="btn secondary" type="button">Reset Tamper View</button>
+          <button id="btn-export-ledger" class="btn" type="button">Export Exhibit A JSON</button>
+        </div>
+        <pre id="ledger-json-output"></pre>
       </section>
 
       <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Ask Warranty Shield</h2>
+        <h2 id="assistant-heading">4. Ask Warranty Shield (Open Agentic Web Runtime)</h2>
         <p>Check statutory warranty protections, draft a non-PII claim brief, or route to a certified repair portal.</p>
         <p class="assistant-note">
           Your messages and this page's non-PII data go to the LLM provider you choose in the settings below.

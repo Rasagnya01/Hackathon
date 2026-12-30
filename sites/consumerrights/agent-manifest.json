@@ -31,9 +31,7 @@
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [
-      "http://[::1]:8103",
-      "http://127.0.0.1:8103",
-      "http://localhost:8103"
+      "http://[::1]:8103"
     ],
     "note": "Calls only consented certified peers in allowed_peers after deterministic AgenticFirewall policy checks."
   },
